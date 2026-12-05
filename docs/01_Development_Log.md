@@ -1,0 +1,222 @@
+---
+title: Development Log
+project: QC-OOT-Monitor
+tags: [qc-oot-monitor, dev-log]
+updated: 2026-12-05
+---
+
+# 01 – Development Log
+
+יומן כרונולוגי של שלבי הפיתוח, לפי המספור של המנחה (PHASE 01, 02 וכן הלאה).
+כל שלב כולל: **Purpose → Steps / Commands → Verification (actual results) → Decisions → Status**.
+
+> [!important] כלל
+> רושמים רק מה שבוצע ונבדק בפועל. אין להמציא תוצאות.
+> שגיאות נרשמות ב-[[05_Errors_and_Solutions]], והחלטות ב-[[03_Decision_Log]].
+
+חזרה ל-[[00_Project_Overview]].
+
+---
+
+## PHASE 01 – Project setup (Windows environment & structure)
+- **Date:** 2026-12-05. שלב 01.A בוצע לפני כן, והתאריך שלו לא תועד.
+- **Purpose:** סביבת Python מבודדת, מבנה תיקיות בסיסי, קבצי dependencies, `.gitignore` ותיעוד. **ללא לוגיקה של האפליקציה.**
+- **Status:** ✅ Done (מחכה לסקירה של המנחה)
+
+### 01.A – Virtual environment & installation
+- **Commands (Windows CMD):**
+  ```cmd
+  python -m venv .venv
+  .venv\Scripts\activate.bat
+  python -m pip install -r requirements.in
+  python -m pip install -r requirements-dev.in
+  ```
+- **Verification (actual):**
+  - Python פעיל: `.venv\Scripts\python.exe` → `Python 3.12.15` (`VIRTUAL_ENV` מצביע על `.venv`)
+  - `python -m pip check` → `No broken requirements found.`
+  - חבילות מותקנות: `streamlit==1.68.0`, `pandas==3.1.2`, `numpy==2.5.5`, `openpyxl==3.1.5`, `plotly==7.2.0`, `pytest==9.2.0`, `ruff==0.17.6`
+- **Decisions:** [[03_Decision_Log#D-001 – Virtual environment בשם .venv]]
+
+### 01.B – Dependency files
+- התחלה בשגיאה: הקובץ `requirements.in` לא היה קיים. ראו [[05_Errors_and_Solutions#E-001 – requirements.in not found]].
+- נוצרו `requirements.in` (streamlit, pandas, numpy, openpyxl, plotly) ו-`requirements-dev.in` (pytest, ruff).
+- ב-PHASE 01 בדקתי ששני הקבצים תואמים לדרישה. הם לא שונו.
+- **Decisions:** [[03_Decision_Log#D-002 – הפרדת runtime ו-dev dependencies]]
+
+### 01.C – README.md
+- נוצר `README.md` עם מטרות, היקף MVP, I-MR, OOS/OOT, טכנולוגיות והתקנה ב-CMD.
+- ב-PHASE 01 נוסף פרק **Project structure**.
+- **Decisions:** [[03_Decision_Log#D-003 – הגדרת OOS ו-OOT ל-MVP]], [[03_Decision_Log#D-004 – נתוני Excel מחוץ לפרויקט]]
+
+### 01.D – Obsidian documentation
+- נוצרה `docs/` עם הקבצים `00`–`08`, ונוספה השורה `.obsidian/` ל-`.gitignore`.
+- **Decisions:** [[03_Decision_Log#D-005 – Obsidian vault בתוך docs ו-.obsidian מוחרג מ-Git]]
+
+### 01.E – Folder structure, tool config, .gitignore hardening
+- **Files created:**
+  - `src/qc_oot_monitor/__init__.py` – סימון חבילה ו-`__version__`. אין בו לוגיקה.
+  - `tests/test_environment.py` – smoke tests לטעינת החבילות.
+  - `scripts/README.md` – הסבר על התיקייה. סקריפט הנתונים יגיע בשלב מאוחר יותר.
+  - `pyproject.toml` – הגדרות pytest ו-Ruff בלבד.
+- **Files modified:**
+  - `.gitignore` – נוספו `*.xlsm`, `*.xlsb`, `secrets/`, `*.pem`, `*.key`, `.coverage`, `htmlcov/`. לא הוסר אף כלל.
+  - `README.md` – נוסף פרק Project structure.
+- **Verification (actual):**
+
+  | Command | Result |
+  |---|---|
+  | `python -m pytest -v` | `6 passed in 4.15s` |
+  | `python -m ruff check .` | `All checks passed!` |
+  | `python -m ruff format --check .` | `13 files already formatted` (2 `.py` ו-11 `.md`) |
+  | `git check-ignore -v ...` | מוחרגים: `.env`, `.venv/`, `*.xlsx`, `*.xlsm`, `*.xlsb`, `secrets/`, `.obsidian/`, `.pytest_cache/`, `.ruff_cache/`, `__pycache__/` |
+  | `git check-ignore` על `src`, `tests`, `scripts`, `pyproject.toml`, `docs/*.md` | לא מוחרגים (exit 1) ✅ |
+
+- **Decisions:** [[03_Decision_Log#D-007 – pyproject.toml להגדרות כלים ו-smoke test]], [[03_Decision_Log#D-008 – מספור שלבים לפי המנחה]]
+
+### Git state at end of PHASE 01
+- Branch: `main`. **אין commits.** לא בוצע commit או push.
+- הקבצים החדשים ב-`src/`, `tests/`, `scripts/`, `docs/` ו-`pyproject.toml` עדיין untracked.
+
+---
+
+## PHASE 02 – Documentation & specification
+- **Date:** 2026-12-05
+- **Purpose:** לכתוב את הכללים, התוכנית, המפרט ותוכנית הבדיקות **לפני** שכותבים לוגיקה. **לא נכתב קוד אפליקציה.**
+- **Status:** ✅ Done (מחכה לסקירה של המנחה)
+
+### Steps
+1. **חיפוש:** הקבצים `CLAUDE.md`, `PLAN.md` ו-`SPEC.md` לא נמצאו בשום מקום בפרויקט (מחוץ ל-`.venv` ול-`.git`).
+2. **טיוטה ראשונה** לפי הבקשה הראשונה ([[04_Prompts_Library#P-005 – יצירת CLAUDE.md, PLAN.md, SPEC.md (טיוטה ראשונה)]]).
+3. באמצע העבודה הגיעה הגדרה מלאה של PHASE 02 ([[04_Prompts_Library#P-006 – PHASE 02 (הגדרה מלאה) + הבהרות]]). העבודה נעצרה, הוצגה תוכנית מעודכנת, והתוכנית אושרה עם הבהרות.
+4. **הגרסה הסופית:**
+   - `CLAUDE.md` – כללים קבועים, הגבלות MVP, פרטיות, כללי פיתוח ובדיקות, Obsidian, Git.
+   - `PLAN.md` – 9 שלבים, עם משימות, פקודות, acceptance ו-Git checkpoint לכל שלב.
+   - `SPEC.md` – פרטיות, schema, validation, baseline gate G1–G5, נוסחאות I-MR, frozen limits, OOT ו-OOS בלתי תלויים, העלאה ידנית, ארכיטקטורה של 7 מודולים, AC-01–AC-10.
+   - `docs/TEST_PLAN.md` – מקרי בדיקה לכל שלב וטבלת traceability.
+   - `docs/08_V2_Backlog.md` – עודכן ומוגדר כ-backlog היחיד. **לא** נוצר `V2_BACKLOG.md`.
+   - עודכנו גם: `README.md` (תיאור OOT ו-OOS והוספת ה-gate), `docs/00`, `02`, `03`, `04`, `06`, `07`.
+
+### Verification (actual)
+
+| Check | Command | Result |
+|---|---|---|
+| 5 הקבצים קיימים | `Test-Path` | CLAUDE.md, PLAN.md, SPEC.md, docs/TEST_PLAN.md, docs/08_V2_Backlog.md → True |
+| אין backlog כפול | `Test-Path docs\V2_BACKLOG.md` | False ✅ |
+| אין לוגיקת אפליקציה | רשימת קובצי `.py` | רק `src/qc_oot_monitor/__init__.py` ו-`tests/test_environment.py`. `app.py` לא קיים |
+| אין Excel ב-repo | חיפוש `*.xlsx/xlsm/xlsb/xls` | 0 קבצים |
+| Tests | `python -m pytest -q` | `6 passed in 2.08s` |
+| Lint | `python -m ruff check .` | `All checks passed!` |
+| Format | `python -m ruff format --check .` | `17 files already formatted` |
+| `.env` | `git check-ignore -v .env` / `git ls-files --cached .env` | מוחרג (`.gitignore:6`), לא נמצא ב-index |
+
+### Decisions
+[[03_Decision_Log#D-009 – OOT ו-OOS בלתי תלויים]] · [[03_Decision_Log#D-010 – גבולות בקרה קפואים מה-baseline]] · [[03_Decision_Log#D-011 – Baseline acceptance gate]] · [[03_Decision_Log#D-012 – העלאה ידנית ואין נתיב runtime קשיח]] · [[03_Decision_Log#D-013 – ארכיטקטורת מודולים]] · [[03_Decision_Log#D-014 – 08_V2_Backlog הוא מקור ה-backlog היחיד]] · [[03_Decision_Log#D-015 – גבולות Spec בדיוניים]]
+
+### Unresolved issues
+- המנחה צריך לאשר את גבולות ה-Spec הבדיוניים (98.0–102.0 %).
+- המנחה צריך לאשר שחריגת MR בתקופת ה-monitoring היא להצגה בלבד.
+- איך `app.py` מייבא את `src` ייקבע ב-PHASE 08.
+
+### 02.V – אימות סופי ותיקונים
+- **אימות read-only ראשון** מצא 2 כשלים ו-2 הערות:
+  - **A:** "OOS only" לא יכול להתקבל בתרחיש `valid`.
+  - **B:** ב-README נשארו פרטים מהגרסה המוקדמת.
+  - **C:** חוסר עקביות קטן ב-`00` וב-D-004.
+  - **D:** קובץ לא צפוי בתיקייה הראשית.
+- **החלטות המפתחת:**
+  - A: פרמטרי ה-generator נשארים, ו-"OOS only" נבדק ב-unit tests ([[03_Decision_Log#D-016 – כיסוי OOS only באמצעות unit tests]]).
+  - B ו-C: תיקוני תיעוד בלבד.
+  - D: לזהות את הסיבה, לתקן ולאמת.
+- **תיקונים שבוצעו:**
+  - `README.md`: הגדרת OOT, טבלת MVP (baseline, monitoring, gate, upload, exclusions), נתונים (`--output-dir`, אין נתיב runtime, 7 עמודות), מבנה עם CLAUDE, PLAN ו-SPEC, Python 3.12, והפניה ל-`08_V2_Backlog` במקום רשימה כפולה.
+  - `SPEC.md` §5.1 ו-AC-08; `PLAN.md` (סיכום היקף, שלבים 03 ו-06); `CLAUDE.md` (≥ 1 monitoring).
+  - `docs/00` (טבלת MVP); `docs/03` (D-000 ו-D-004 עודכנו, D-016 חדש); `docs/05` (E-002); `docs/07`; `docs/TEST_PLAN.md` (T-GEN-06, T-DET-03, M-03, T-E2E-01).
+  - **הקובץ המשובש:** פלט `git diff` שנשמר דרך הפקודה `s` של `less`. הקובץ גובה מחוץ לפרויקט, ה-SHA-256 תאם, ורק אז הוא הוסר ([[05_Errors_and_Solutions#E-002 – Stray file "tatus --shortdir CLAUDE.md PLAN.md SPEC.md" in project root]]).
+- **אימות חוזר (actual):** ראו [[06_Test_Results#PHASE 02 – final re-verification]].
+
+### Git state at end of PHASE 02
+- Branch: `main`, ועדיין אין commits. לא בוצע commit או push.
+- `CLAUDE.md`, `PLAN.md`, `SPEC.md` ו-`docs/TEST_PLAN.md` הם untracked. 10 קבצים מסומנים `AM`, כלומר שונו אחרי ה-staging.
+- הקובץ המשובש הוסר ולא מופיע ב-`git status`.
+
+---
+
+## PHASE 03 – Synthetic data generator
+- **Date:** 2026-12-05
+- **Purpose:** ליצור workbook סינתטי שאפשר לשחזר, ומחוץ ל-repo. ליד ה-workbook נכתב manifest עם התוצאות הצפויות. **לא נכתב UI ולא נכתבה לוגיקת אפליקציה** (`src/` לא השתנה).
+- **Status:** ✅ Done (מחכה לסקירה של המנחה)
+- **Git:** העבודה נעשתה על `main`, כי עדיין אין commit שאפשר לפצל ממנו branch. לא בוצע commit או push.
+
+### Files
+| File | Change |
+|---|---|
+| `scripts/generate_demo_data.py` | **חדש**: generator, oracle עצמאי, manifest, הגנות |
+| `tests/test_generate_demo_data.py` | **חדש**: 29 בדיקות (כולל parametrize) |
+| `pyproject.toml` | הנתיב `scripts` נוסף ל-`pythonpath` של pytest |
+| `scripts/README.md` | נכתב מחדש: שימוש, אפשרויות, כללי בטיחות |
+| `SPEC.md` | §4 (Spec 96–100), §5.1–5.3 (סקריפט, schema, manifest, validation), §9.2, §10, AC-01, AC-08, §12 |
+| `PLAN.md` | שלב 03 סומן כבוצע, עם פקודות CMD. Spec נוסף לסיכום ההיקף |
+| `README.md` | פרק Data ופקודות CMD ליצירת הקובץ |
+| `docs/00`, `01`, `02`, `03`, `04`, `05`, `06`, `07`, `TEST_PLAN` | עודכנו |
+
+### Commands (Windows CMD, actual)
+```cmd
+cd /d "%USERPROFILE%\QC-OOT-Monitor"
+.venv\Scripts\activate.bat
+python scripts\generate_demo_data.py --output "%USERPROFILE%\QC_DATA\DEMO-P01\Purity.xlsx"
+dir "%USERPROFILE%\QC_DATA\DEMO-P01"
+```
+
+### Verification (actual)
+- **הרצת ה-generator:** exit 0. הפלט:
+  - `Rows: 30 baseline + 20 monitoring`
+  - `Limits: LCL_I=97.1199 CL=98.0160 UCL_I=98.9121 UCL_MR=1.1006`
+  - `Baseline: accepted (G1-G5 PASS); workbook re-read and verified`
+- **`dir`:** `Purity.xlsx` (6,595 bytes) ו-`Purity_manifest.md` (4,187 bytes) קיימים.
+- **הרצה שנייה בלי `--overwrite`:** `ERROR: file already exists ...` ו-exit **1** (נבדק בקובץ `.cmd`, ראו [[05_Errors_and_Solutions#E-003 – CMD מציג ERRORLEVEL ישן באותה שורה]]).
+- **קריאה עצמאית עם pandas:**
+  - גיליונות: `['QC_RESULTS']`.
+  - עמודות: `Sample_ID, Date, Product, Test, Result, Phase`.
+  - 50 שורות (30 baseline ו-20 monitoring). Result בין 95.20 ל-99.46.
+- **`git status`:** אין קובצי `.xlsx` ואין manifest ב-repo.
+- **Tests:** `35 passed`. **Ruff:** check ו-format נקיים. ראו [[06_Test_Results]].
+
+### Monitoring scenarios (מתוך ה-manifest)
+| # | Result | Scenario | OOT | OOS | MR signal |
+|---|---|---|---|---|---|
+| 4 | 99.46 | high I signal inside spec | yes | no | yes |
+| 5 | 97.73 | MR carry-over | no | no | yes |
+| 8 | 96.56 | low I signal inside spec | yes | no | no |
+| 9 | 97.96 | MR carry-over | no | no | yes |
+| 12 | 95.20 | below LSL | yes | yes | yes |
+| 13 | 97.37 | MR carry-over | no | no | yes |
+| 15 | 97.34 | MR-only pair: first point | no | no | no |
+| 16 | 98.69 | **deliberate MR-only signal** | no | no | yes |
+| 17 | 97.57 | MR carry-over | no | no | yes |
+| 10 שורות אחרות | – | normal | no | no | no |
+
+### Decisions
+[[03_Decision_Log#D-017 – הגדרת נתוני ה-demo (PHASE 03)]] · [[03_Decision_Log#D-018 – Manifest של תוצאות צפויות, מחוץ ל-repo]] · [[03_Decision_Log#D-019 – Oracle עצמאי בתוך ה-generator]] · עדכון של [[03_Decision_Log#D-016 – כיסוי OOS only באמצעות unit tests]]
+
+### Unresolved issues
+- **שורה 17:** ה-MR שלה (1.12) קרוב ל-UCL_MR (1.1006). התוצאה דטרמיניסטית ומתועדת, אבל יש בה מרווח קטן. אם המנחה יעדיף מרווח גדול יותר, אפשר לשנות את המיקום המתוכנן.
+- **Bytes:** קובץ ה-`.xlsx` לא זהה ביט-אחר-ביט בין הרצות, כי openpyxl כותב חותמות זמן. **הנתונים** וה-manifest זהים.
+- **אישור המנחה:** עדיין לא התקבלה החלטה אם חריגת MR בתקופת ה-monitoring היא להצגה בלבד.
+
+---
+
+## תבנית לשלב חדש (Phase template)
+```markdown
+## PHASE NN – <name>
+- **Date:** YYYY-MM-DD
+- **Purpose:**
+- **Commands:**
+  ```cmd
+  ```
+- **Files created / modified:**
+- **Verification (actual):**
+- **Decisions:** [[03_Decision_Log#D-XXX – ...]]
+- **Errors:** [[05_Errors_and_Solutions#E-XXX – ...]] (if any)
+- **Unresolved issues:**
+- **Status:** ✅ Done / 🟡 In progress / ❌ Blocked
+```

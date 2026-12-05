@@ -1,0 +1,103 @@
+---
+title: Errors and Solutions
+project: QC-OOT-Monitor
+tags: [qc-oot-monitor, errors, troubleshooting]
+updated: 2026-12-05
+---
+
+# 05 – Errors and Solutions
+
+תיעוד השגיאות שהתרחשו בפועל, הסיבה לכל אחת והפתרון.
+חזרה ל-[[00_Project_Overview]] · יומן: [[01_Development_Log]].
+
+> [!warning] אבטחה
+> לפני שמדביקים הודעת שגיאה, בודקים שאין בה סיסמאות, טוקנים או תוכן מ-`.env`.
+
+---
+
+## E-001 – requirements.in not found
+- **Date:** 2026-12-05
+- **Phase:** [[01_Development_Log#01.B – Dependency files]]
+- **Severity:** Low
+- **Command:**
+  ```cmd
+  python -m pip install -r requirements.in
+  ```
+- **Symptom:** ההתקנה נכשלה כי הקובץ `requirements.in` לא היה קיים.
+- **Root cause:** קובץ ה-dependencies עוד לא נוצר בפרויקט.
+- **Solution:** נוצרו `requirements.in` ו-`requirements-dev.in`.
+- **Verification:** שני הקבצים קיימים, והחבילות מותקנות ב-`.venv` (ראו [[01_Development_Log#01.A – Virtual environment & installation]]).
+- **Prevention:** לבדוק שקובץ קיים (`dir requirements.in`) לפני שמריצים פקודה שתלויה בו.
+- **Status:** ✅ Resolved
+
+## E-002 – Stray file "tatus --shortdir CLAUDE.md PLAN.md SPEC.md" in project root
+- **Date:** 2026-12-05 (הקובץ נוצר ב-09:18:54, והכתיבה האחרונה אליו הייתה ב-09:19:06)
+- **Phase:** [[01_Development_Log#PHASE 02 – Documentation & specification]]
+- **Severity:** Low (לא נפגע אף קובץ של הפרויקט)
+- **Environment:** Windows 11 · Git for Windows · pager `less` (ברירת המחדל של Git)
+- **Symptom:** בתיקייה הראשית הופיע קובץ untracked בשם `tatus --shortdir CLAUDE.md PLAN.md SPEC.md` בגודל 33,366 bytes.
+- **Investigation (actual):**
+  - התוכן: 451 שורות של פלט `git diff`, צבעוני (קודי ANSI), כולל אזהרות `LF will be replaced by CRLF`.
+  - ה-diff כולל רק את 9 הקבצים שהיו במצב `AM`: README ו-docs 00–04, 06–08.
+  - נמצאו 0 התאמות למילים password, token, api_key ו-secret. אין בו תוכן מ-`.env`.
+- **Root cause (הסבר סביר ביותר):** הפקודה `git diff` הציגה את הפלט בתוך ה-pager `less`. אחר כך הוקלד הטקסט `git status --short` ומיד אחריו `dir CLAUDE.md PLAN.md SPEC.md`. ב-`less`, האות **`s`** פותחת את הפקודה "save to log file", ולכן מה שהוקלד אחריה (`tatus --short` ואחריו `dir ...`) הפך לשם הקובץ, ו-less שמר בו את כל ה-diff. זה מסביר את השם, את קודי הצבע, את האזהרות (Git שולח גם את stderr ל-pager) ואת ההפרש של 12 שניות בין זמן היצירה לזמן הכתיבה האחרונה.
+- **Solution:**
+  1. הקובץ הועתק לגיבוי מחוץ לפרויקט (scratchpad, `stray_git_diff_capture_2026-12-05.txt`).
+  2. SHA-256 של המקור ושל הגיבוי זהה (`1FABD982…C15B`).
+  3. רק אחרי ההתאמה הקובץ הוסר מהפרויקט.
+  - לא אבד תוכן תקין: הקובץ הכיל רק **תצוגה** של הבדלים, וגרסת העבודה העדכנית של כל הקבצים נמצאת בפרויקט.
+- **Verification:** הקובץ לא מופיע יותר ב-`git status`. הגיבוי קיים בגודל 33,366 bytes. pytest ו-Ruff עוברים (ראו [[06_Test_Results]]).
+- **Prevention:**
+  - לצאת מ-`less` עם **`q`** לפני שמקלידים פקודה חדשה.
+  - או להריץ בלי pager: `git --no-pager diff`.
+  - להריץ `git status` לפני `git add .`.
+- **Status:** ✅ Resolved
+
+## E-003 – CMD מציג ERRORLEVEL ישן באותה שורה
+- **Date:** 2026-12-05
+- **Phase:** [[01_Development_Log#PHASE 03 – Synthetic data generator]]
+- **Severity:** Low (בעיה באופן הבדיקה, לא בקוד)
+- **Command:**
+  ```cmd
+  python scripts\generate_demo_data.py --output "..." & echo exit=%ERRORLEVEL%
+  ```
+- **Symptom:** הסקריפט הדפיס `ERROR: file already exists`, אבל השורה הראתה `exit=0`.
+- **Root cause:** ב-CMD, המשתנה `%ERRORLEVEL%` מוחלף בערך שלו **כשהשורה נקראת**, כלומר לפני שהפקודה רצה. לכן מוצג הערך מהפקודה הקודמת.
+- **Solution:** להריץ את `echo %ERRORLEVEL%` **בשורה נפרדת**. כשבדקנו כך, התקבל `exit=1` כצפוי.
+- **Prevention:** בתיעוד, הפקודה `echo %ERRORLEVEL%` תמיד מופיעה בשורה משלה.
+- **Status:** ✅ Resolved
+
+## E-004 – Ruff: שורות ארוכות (E501) ופורמט
+- **Date:** 2026-12-05
+- **Phase:** [[01_Development_Log#PHASE 03 – Synthetic data generator]]
+- **Severity:** Low
+- **Command:** `python -m ruff check .` / `python -m ruff format --check .`
+- **Error message:** 4× `E501 Line too long (10x > 100)`, ו-`2 files would be reformatted`.
+- **Root cause:** בקוד החדש היו שורות ארוכות מ-100 תווים (המגבלה ב-`pyproject.toml`).
+- **Solution:** קיצור ידני של שתי שורות, הרצת `ruff format` על שני הקבצים החדשים בלבד, ושכתוב קטן של assert בבדיקה.
+- **Verification:** `All checks passed!` ו-`19 files already formatted`. 35 בדיקות עוברות.
+- **Status:** ✅ Resolved
+
+---
+
+## תבנית לשגיאה חדשה (Error template)
+```markdown
+## E-XXX – <short error title>
+- **Date:** YYYY-MM-DD
+- **Phase:** [[01_Development_Log#Phase N – ...]]
+- **Severity:** Low / Medium / High
+- **Environment:** Windows 11 · CMD · Python 3.12 · .venv active? yes/no
+- **Command / Action:**
+  ```cmd
+  ```
+- **Error message (exact, without secrets):**
+  ```text
+  ```
+- **Symptom:** מה ראינו
+- **Root cause:** למה זה קרה
+- **Solution:** מה תיקן את הבעיה (פקודות או שינויים)
+- **Verification:** איך בדקנו שהתיקון עובד (תוצאה בפועל)
+- **Prevention:** איך נמנעים מזה בעתיד
+- **Related:** [[03_Decision_Log#D-XXX – ...]]
+- **Status:** ✅ Resolved / 🟡 Workaround / ❌ Open
+```

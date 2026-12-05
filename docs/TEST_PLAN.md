@@ -1,0 +1,148 @@
+---
+title: Test Plan
+project: QC-OOT-Monitor
+tags: [qc-oot-monitor, testing, test-plan]
+updated: 2026-12-05
+---
+
+# TEST_PLAN – תוכנית בדיקות
+
+תוכנית הבדיקות של ה-MVP. **זהו תכנון בלבד.** תוצאות אמיתיות נרשמות ב-[[06_Test_Results]].
+מקורות: `SPEC.md` (דרישות), `PLAN.md` (שלבים) · שיטות: [[07_Statistical_Methods]] · חזרה ל-[[00_Project_Overview]].
+
+## 1. עקרונות
+- כל פונקציית חישוב נבדקת ב-**pytest** מול ערכים שאפשר לחשב ידנית.
+- הבדיקות משתמשות בנתונים סינתטיים קטנים בזיכרון או ב-`tmp_path`. **אין קובצי Excel בתוך ה-repo.**
+- כל בדיקה דטרמיניסטית ואין בה אקראיות. ה-generator נבדק עם seed קבוע.
+- **Quality gate** בסוף כל שלב:
+  ```cmd
+  python -m pytest -v
+  python -m ruff check .
+  python -m ruff format --check .
+  ```
+- סימון: 🔲 = מתוכנן · ✅ = עבר (עם הפניה ל-[[06_Test_Results]]) · ❌ = נכשל
+
+## 2. Environment (PHASE 01) – קיים
+
+| ID | Test | Expected | Status |
+|---|---|---|---|
+| T-ENV-01 | Import streamlit, pandas, numpy, openpyxl, plotly | כל החבילות נטענות | ✅ |
+| T-ENV-02 | Import `qc_oot_monitor` | `__version__ == "0.1.0"` | ✅ |
+
+## 3. Synthetic data generator (PHASE 03) – מומש
+
+קובץ הבדיקות: `tests/test_generate_demo_data.py`. כל הקבצים נכתבים ל-`tmp_path`, שנמצא מחוץ לפרויקט.
+
+| ID | Test | Expected | AC | Status |
+|---|---|---|---|---|
+| T-GEN-01 | הרצה ללא `--output` | שגיאת argparse (exit 2), שום קובץ לא נוצר | AC-01 | ✅ |
+| T-GEN-02 | `--output` בתוך ה-repo | סירוב (exit 1), הקובץ לא נוצר | AC-01 | ✅ |
+| T-GEN-03 | `--output` עם סיומת שאינה `.xlsx` | סירוב (exit 1) | AC-01 | ✅ |
+| T-GEN-04 | קובץ קיים ללא `--overwrite` | סירוב, והקובץ לא שונה. עם `--overwrite` הכתיבה מצליחה | AC-01 | ✅ |
+| T-GEN-05 | נתיב חיצוני ב-`tmp_path` | נוצרים workbook ו-manifest | AC-01 | ✅ |
+| T-GEN-06 | Schema | גיליון יחיד `QC_RESULTS`. 6 העמודות בסדר הנכון. אין עמודות של דגלים צפויים | AC-01 | ✅ |
+| T-GEN-07 | ספירות ושדות קבועים | 30 baseline ו-20 monitoring. DEMO-P01, Purity. Sample_ID ייחודי ותאריכים עולים | AC-01 | ✅ |
+| T-GEN-08 | טווח ערכים | כל ה-Result בין 0 ל-100 | AC-01 | ✅ |
+| T-GEN-09 | דטרמיניזם | שתי הרצות נותנות נתונים זהים ו-manifest זהה | AC-02 | ✅ |
+| T-GEN-10 | Baseline gate (חישוב עצמאי בתוך הבדיקה) | G1–G5 עוברים על הנתונים שנקראו מהקובץ | AC-05 | ✅ |
+| T-GEN-11 | תרחישי monitoring | יש I גבוה בתוך ה-Spec, I נמוך בתוך ה-Spec, מתחת ל-LSL, MR בלבד, ו-10 נורמליים לפחות | AC-08 | ✅ |
+| T-GEN-12 | Manifest מול workbook | 20 השורות תואמות: Position, Sample_ID, Result | AC-08 | ✅ |
+| T-GEN-13 | Oracle: `check_baseline` | מזהה G1, G2, G3 ו-G4 בקלטים שבנויים לכך | AC-05 | ✅ |
+| T-GEN-14 | Oracle: `classify`, כולל **OOS only** ייעודי (D-016) | 4 הצירופים. גבול בדיוק על LSL, USL, LCL או UCL לא מסומן. MR signal בלתי תלוי | AC-08 | ✅ |
+
+> [!note] "OOS only" במודול האפליקציה
+> T-GEN-14 בודק את ה-oracle של ה-generator. מודול האפליקציה `detection.py` ייבדק בנפרד בשלב 06 (T-DET-03).
+
+## 4. Loading and validation (PHASE 04)
+
+| ID | Test | Expected | AC |
+|---|---|---|---|
+| T-VAL-01 | קובץ תקין | אין שגיאות | AC-03 |
+| T-VAL-02 | חסר הגיליון `QC_RESULTS` | שגיאה מתאימה | AC-03 |
+| T-VAL-03 | חסרה עמודה | שגיאה שמציינת את שם העמודה | AC-03 |
+| T-VAL-04 | תא ריק | שגיאה עם מספר השורה | AC-03 |
+| T-VAL-05 | `result` לא מספרי | שגיאה | AC-03 |
+| T-VAL-06 | `test_date` לא תקין | שגיאה | AC-03 |
+| T-VAL-07 | `Sample_ID` כפול | שגיאה שמציינת את ה-ID | AC-03 |
+| T-VAL-08 | מוצר, בדיקה או יחידה אחרים | שגיאה | AC-03 |
+| T-VAL-09 | ערך `phase` לא חוקי | שגיאה | AC-03 |
+| T-VAL-10 | 29 תצפיות baseline | שגיאה (מינימום 30) | AC-03 |
+| T-VAL-11 | 0 תצפיות monitoring | שגיאה | AC-03 |
+| T-VAL-12 | baseline אחרי monitoring בסדר התאריכים | שגיאה | AC-03 |
+| T-VAL-13 | כמה שגיאות באותו קובץ | **כל** השגיאות מוחזרות | AC-03 |
+
+## 5. SPC calculations and baseline gate (PHASE 05)
+
+| ID | Test | Expected | AC |
+|---|---|---|---|
+| T-SPC-01 | Moving ranges לסדרה ידועה | ערכים לפי חישוב ידני | AC-04 |
+| T-SPC-02 | $\bar{x}$, $\overline{MR}$, I limits | ±1e-9 מול חישוב ידני | AC-04 |
+| T-SPC-03 | MR limits | $UCL_{MR}=3.267\overline{MR}$, $LCL_{MR}=0$ | AC-04 |
+| T-SPC-04 | הוספת שורות monitoring | הגבולות **לא** משתנים | AC-07 |
+| T-SPC-05 | MR של נקודת ה-monitoring הראשונה | מחושב מול נקודת ה-baseline האחרונה | AC-04 |
+| T-GATE-01 | baseline תקין | ה-gate עובר | AC-05 |
+| T-GATE-02 | G1: 29 תצפיות | נכשל + הסבר | AC-05 |
+| T-GATE-03 | G2: נקודת baseline מתחת ל-LSL | נכשל + Sample_ID | AC-05 |
+| T-GATE-04 | G2: נקודה בדיוק על LSL | עובר (בתוך ה-Spec) | AC-05 |
+| T-GATE-05 | G3: כל הערכים זהים ($\overline{MR}=0$) | נכשל. G4 ו-G5 "not evaluated" | AC-05 |
+| T-GATE-06 | G4: נקודת baseline מחוץ לגבולות ה-I | נכשל + Sample_ID | AC-05 |
+| T-GATE-07 | G5: MR של baseline מעל $UCL_{MR}$ | נכשל + Sample_ID | AC-05 |
+| T-GATE-08 | כמה תנאים נכשלים יחד | כל הכשלונות מדווחים | AC-05 |
+| T-GATE-09 | אחרי gate שנכשל | ה-DataFrame של ה-baseline לא שונה ואף שורה לא הוסרה | AC-06 |
+
+## 6. Detection (PHASE 06)
+
+| ID | Test | Expected | AC |
+|---|---|---|---|
+| T-DET-01 | בתוך כל הגבולות | `is_oot=False`, `is_oos=False` | AC-08 |
+| T-DET-02 | בתוך ה-Spec ומחוץ ל-UCL | `is_oot=True`, `is_oos=False` | AC-08 |
+| T-DET-03 | **OOS only – unit tests ייעודיים:** קלט סינתטי עם גבולות בקרה רחבים מה-Spec (למשל LCL=95.0, UCL=101.0 מול Spec של 96–100). ערכים 95.5 ו-100.5 נמצאים מחוץ ל-Spec ובתוך גבולות הבקרה | `is_oot=False`, `is_oos=True` | AC-08 |
+| T-DET-04 | מחוץ ל-Spec ומחוץ לגבולות הבקרה | `is_oot=True`, `is_oos=True` | AC-08 |
+| T-DET-05 | בדיוק על UCL או LCL | `is_oot=False` | AC-08 |
+| T-DET-06 | בדיוק על LSL או USL | `is_oos=False` | AC-08 |
+| T-DET-07 | Gate נכשל | detection לא רץ, ואין דגלים | AC-05 |
+| T-DET-08 | עצמאות: שינוי ב-Spec לא משנה את `is_oot`, ושינוי בגבולות לא משנה את `is_oos` | מתקיים | AC-08 |
+
+## 7. Charts (PHASE 07)
+
+| ID | Test | Expected |
+|---|---|---|
+| T-CHT-01 | I chart | יש traces נפרדים ל-baseline ול-monitoring, וקווי CL/UCL/LCL/LSL/USL |
+| T-CHT-02 | סימון OOT/OOS | הנקודות המסומנות תואמות לדגלים |
+| T-CHT-03 | MR chart | יש קווי $CL_{MR}$ ו-$UCL_{MR}$ |
+| T-CHT-04 | אין import של Streamlit ב-`charts.py` | מתקיים |
+
+## 8. Manual app checks (PHASE 08)
+
+| ID | Step | Expected | AC |
+|---|---|---|---|
+| M-01 | `python -m streamlit run app.py` | האפליקציה נפתחת ב-`localhost:8501` | AC-09 |
+| M-02 | פתיחת האפליקציה בלי קובץ | אין עיבוד ואין שגיאה. מוצגת הנחיה להעלות קובץ | AC-09 |
+| M-03 | העלאת `Purity.xlsx` | ה-validation וה-gate עוברים, מוצגים גרפים, והדגלים בטבלה זהים ל-`Purity_manifest.md` | AC-08 |
+| M-04 | העלאת עותק **ידני** של ה-workbook שבו נקודת baseline אחת שונתה לערך מחוץ לגבולות (בתיקייה חיצונית) | מוצג "Monitoring blocked" עם התנאים שנכשלו ו-Sample_IDs | AC-05 |
+| M-05 | העלאת קובץ שגוי (עמודה חסרה) | רשימת שגיאות ואין גרפים | AC-03 |
+| M-06 | המתנה בלי פעולה | אין refresh אוטומטי | AC-09 |
+| M-07 | `git status` אחרי העבודה | אין קובצי Excel ב-repo | AC-01 |
+
+## 9. End-to-end (PHASE 09)
+
+| ID | Test | Expected | AC |
+|---|---|---|---|
+| T-E2E-01 | generator → loader → validation → gate → detection (demo workbook) | הדגלים של האפליקציה זהים לדגלים ב-manifest | AC-01–AC-08 |
+| T-E2E-02 | אותו זרם עם baseline לא יציב שנבנה בזיכרון | monitoring חסום | AC-05 |
+| T-E2E-03 | התקנה נקייה ב-`.venv` חדש | כל הבדיקות עוברות | AC-10 |
+
+## 10. Traceability (AC → tests)
+
+| AC | Tests | Status |
+|---|---|---|
+| AC-01 | T-GEN-01…08, M-07 | ✅ T-GEN (Phase 03) · 🔲 M-07 |
+| AC-02 | T-GEN-09 | ✅ (Phase 03) |
+| AC-03 | T-VAL-01…13, M-05 | 🔲 |
+| AC-04 | T-SPC-01/02/03/05 | 🔲 |
+| AC-05 | T-GATE-01…08, T-DET-07, M-04 | 🔲 |
+| AC-06 | T-GATE-09 | 🔲 |
+| AC-07 | T-SPC-04 | 🔲 |
+| AC-08 | T-DET-01…06/08, M-03 | 🔲 |
+| AC-09 | M-01, M-02, M-06 | 🔲 |
+| AC-10 | Quality gate | 🔲 |

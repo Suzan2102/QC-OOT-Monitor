@@ -1,0 +1,82 @@
+---
+title: Prompts Library
+project: QC-OOT-Monitor
+tags: [qc-oot-monitor, prompts, ai-assistant]
+updated: 2026-12-05
+---
+
+# 04 – Prompts Library
+
+ספריית הפרומפטים שנשלחו לעוזר ה-AI (Claude Code) בזמן הפיתוח, ומה יצא מכל אחד מהם.
+חזרה ל-[[00_Project_Overview]] · יומן: [[01_Development_Log]].
+
+> [!tip] עקרונות לפרומפט טוב
+> - להגדיר מה **כן** לעשות ומה **לא** לעשות. למשל: לא לגשת ל-`.env`, לא לבצע commit.
+> - לבקש בדיקה לפני שינוי. למשל: "Check whether X exists".
+> - לשמור על היקף ה-MVP.
+> - לבקש הסבר בעברית ולשמור על מונחים באנגלית.
+
+---
+
+## P-001 – יצירת קבצי dependencies
+- **Phase:** [[01_Development_Log#01.B – Dependency files]]
+- **Prompt (summary):** הפקודה `pip install -r requirements.in` נכשלה. צור את `requirements.in` (streamlit, pandas, numpy, openpyxl, plotly) ואת `requirements-dev.in` (pytest, ruff). בדוק קודם אם `requirements.txt` קיים. אל תיגש ל-`.env`.
+- **Result:** נוצרו שני הקבצים. `requirements.txt` לא היה קיים באותו רגע.
+
+## P-002 – יצירת README.md
+- **Phase:** [[01_Development_Log#01.C – README.md]]
+- **Prompt (summary):** צור `README.md` עם: תיאור, מטרות, היקף MVP (DEMO-P01, Purity %), נתונים סינתטיים מחוץ לפרויקט, I-MR, OOS/OOT דטרמיניסטי, טכנולוגיות, התקנה ב-CMD ו-Future development. בלי קוד אפליקציה ובלי commit.
+- **Result:** נוצר `README.md`.
+
+## P-003 – מבנה תיעוד Obsidian
+- **Phase:** [[01_Development_Log#01.D – Obsidian documentation]]
+- **Prompt (summary):** צור את `docs/` עם הקבצים 00–08 בעברית, עם wiki links, checklists ותבניות. הוסף `.obsidian/` ל-`.gitignore`. אל תמציא תוצאות. בלי קוד אפליקציה ובלי commit.
+- **Result:** נוצרו 9 קבצי תיעוד, ו-`.gitignore` עודכן.
+
+## P-004 – PHASE 01: Project setup
+- **Phase:** [[01_Development_Log#PHASE 01 – Project setup (Windows environment & structure)]]
+- **Prompt (summary):** פעל כ-senior Python developer וכמנחה סבלני. כבד את היקף ה-MVP. קרא את CLAUDE.md, PLAN.md ו-SPEC.md אם הם קיימים. בדוק את ה-branch וה-status. הצג תוכנית בעברית וחכה לאישור. צור את `src`, `tests`, `scripts` ו-`docs`, `README`, `.gitignore` וקבצי `requirements`. בלי לוגיקה ובלי commit. בסוף דווח על קבצים, בדיקות, בעיות פתוחות ובדיקה ידנית.
+- **Constraints:** אין נתוני חברה, Priority, RAG, runtime AI, external APIs, ריבוי מוצרים או auto-refresh.
+- **Result:** התוכנית הוצגה ואושרה ("Approved. Implement Phase 01 only."). המבנה הושלם, ו-pytest ו-Ruff עברו.
+- **Lessons learned:** תבנית של "plan → approval → implement → report → stop" שומרת על שליטה בהיקף.
+
+## P-005 – יצירת CLAUDE.md, PLAN.md, SPEC.md (טיוטה ראשונה)
+- **Phase:** [[01_Development_Log#PHASE 02 – Documentation & specification]]
+- **Prompt (summary):** חפש את CLAUDE.md, PLAN.md ו-SPEC.md. אם הם לא קיימים, צור אותם: 9 שלבים, DEMO-P01, Purity, Excel חיצוני, ≥ 30 baseline, I-MR, גבולות קבועים, OOT ו-OOS בלתי תלויים.
+- **Result:** החיפוש לא מצא אף אחד מהקבצים, ולכן הם נוצרו. ההודעה הבאה (P-006) הגיעה באמצע העבודה ועצרה אותה.
+
+## P-006 – PHASE 02 (הגדרה מלאה) + הבהרות
+- **Phase:** [[01_Development_Log#PHASE 02 – Documentation & specification]]
+- **Prompt (summary):** צור CLAUDE.md, PLAN.md, SPEC.md, docs/TEST_PLAN.md ו-docs/V2_BACKLOG.md. כלול פרטיות, ארכיטקטורה, schema, I-MR, OOT ו-OOS בלתי תלויים, baseline stability gate, העלאה ידנית ו-acceptance criteria. נתיב פלט רק ב-generator. מודולים: config, data_loader, validation, spc, detection, charts, app.
+- **Clarifications after the plan:** (1) אין `V2_BACKLOG.md`, ו-`08_V2_Backlog.md` הוא המקור היחיד. (2) הגדרת ה-gate: G1–G5, חסימת monitoring, אין הסרה אוטומטית, גבולות קפואים, single-point rule.
+- **Result:** ראו [[01_Development_Log#PHASE 02 – Documentation & specification]].
+- **Lessons learned:** הודעה חדשה שמגיעה באמצע עבודה עלולה לסתור את הקודמת. עדיף לעצור, להשוות ולהציג תוכנית מעודכנת לפני שממשיכים.
+
+## P-007 – אימות read-only סופי של PHASE 02
+- **Prompt (summary):** קרא את CLAUDE, PLAN, SPEC, README ו-Obsidian. בדוק עקביות מול היקף ה-MVP (14 קריטריונים). הצג טבלת PASS/FAIL בעברית. אל תשנה קבצים.
+- **Result:** 2 FAIL (A: OOS only בתרחיש `valid`; B: README), 2 הערות (C: מסמכים 00 ו-D-004; D: קובץ משובש).
+- **Lessons learned:** אימות read-only מוצא סתירות **לוגיות**, לא רק טקסטואליות. כאן התגלה צירוף שלא יכול להתקבל בנתונים.
+
+## P-008 – תיקון ממצאי האימות
+- **Prompt (summary):** A: לא לשנות פרמטרים, לכסות OOS only ב-unit tests. B ו-C: תיקוני תיעוד בלבד. D: לזהות את הסיבה, לתקן בבטחה ולאמת. אחר כך אימות חוזר מלא, pytest ו-Ruff, ועדכון התיעוד.
+- **Result:** ראו [[01_Development_Log#02.V – אימות סופי ותיקונים]].
+
+## P-009 – PHASE 03: Synthetic data generator
+- **Phase:** [[01_Development_Log#PHASE 03 – Synthetic data generator]]
+- **Prompt (summary):** צור את `scripts/generate_demo_data.py` עם `--output` חובה, seed קבוע, גיליון `QC_RESULTS` ועמודות Sample_ID, Date, Product, Test, Result, Phase. Spec 96–100, ממוצע 98, 30 baseline ו-20 monitoring. אמת את ה-baseline לפני שמקבלים אותו. כלול תרחישים: נורמלי, I גבוה ו-I נמוך בתוך ה-Spec, מתחת ל-LSL, MR בלבד. ערכים 0–100. Manifest ב-Markdown. לא לדרוס בלי אישור. בלי UI.
+- **Additional requirements (באמצע העבודה):** CMD ולא PowerShell. מיקום הקובץ `%USERPROFILE%\QC_DATA\DEMO-P01\Purity.xlsx`. OOS only ב-unit tests. להריץ את ה-generator בפועל ולוודא שהקובץ קיים. פקודות CMD.
+- **Clarification:** "Approved". לפי ההמלצות: עדכון SPEC, ויתור על `unstable_baseline`, SD 0.3, עבודה על `main`.
+- **Result:** ראו [[01_Development_Log#PHASE 03 – Synthetic data generator]].
+- **Lessons learned:** הגדרת שלב מפורטת יכולה לסתור את SPEC שנכתב קודם. כדאי להציג את הסתירות בטבלה ולעדכן את המסמכים **באותו שלב**, כדי שהם לא יתיישנו.
+
+---
+
+## תבנית לפרומפט חדש (Prompt template)
+```markdown
+## P-XXX – <title>
+- **Phase:** [[01_Development_Log#Phase N – ...]]
+- **Prompt (summary):**
+- **Constraints:** (no .env, no commit, MVP only...)
+- **Result:**
+- **Lessons learned:**
+```

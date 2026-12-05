@@ -1,0 +1,40 @@
+# Virtual environment
+.venv/
+venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Excel data
+*.xlsx
+*.xls
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# Development guide
+QC_OOT_Monitor_Guide_HE_v3_From_Zero.html
+
+# Obsidian vault settings (local only; Markdown notes stay tracked)
+.obsidian/
+
+# Additional Excel formats
+*.xlsm
+*.xlsb
+
+# Additional secrets
+secrets/
+*.pem
+*.key
+
+# Test coverage output
+.coverage
+htmlcov/

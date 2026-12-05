@@ -1,0 +1,160 @@
+# PLAN.md – Development Plan (9 Phases)
+
+Phase-by-phase plan for the instructor-approved MVP.
+Rules: [CLAUDE.md](CLAUDE.md) · Specification: [SPEC.md](SPEC.md) · Tests: [docs/TEST_PLAN.md](docs/TEST_PLAN.md)
+Progress log: `docs/01_Development_Log.md` · Future ideas: `docs/08_V2_Backlog.md`
+
+**MVP scope (binding definition: SPEC §2):** one fictional product `DEMO-P01`, one test Purity (%),
+synthetic Excel (LSL 96 %, USL 100 %, target 98 %) stored outside the repo and uploaded manually, ≥ 30 baseline and ≥ 1 monitoring
+observations, I-MR limits frozen from the baseline, a baseline acceptance gate, and independent OOT and OOS
+flags with deterministic calculations, running locally.
+Excluded: Priority, RAG, runtime AI, external APIs, multiple products and automatic refresh.
+
+Every phase follows the same cycle: **plan (Hebrew) → approval → implement → verify → document → stop**.
+Commands are for **Windows CMD**, run from the project root with `.venv` active:
+
+```cmd
+cd /d "%USERPROFILE%\QC-OOT-Monitor"
+.venv\Scripts\activate.bat
+```
+
+**Standard quality gate** (required at the end of every phase):
+
+```cmd
+python -m pytest -v
+python -m ruff check .
+python -m ruff format --check .
+git status
+```
+
+---
+
+## Phase 01 – Project setup ✅ Done
+**Objective:** An isolated environment and the basic project structure.
+- [x] `.venv` with Python 3.12, and dependencies installed
+- [x] `src/qc_oot_monitor/`, `tests/`, `scripts/`, `docs/`
+- [x] `README.md`, `.gitignore`, `requirements.in`, `requirements-dev.in`, `pyproject.toml`
+- [x] Environment smoke tests
+
+**Acceptance:** `pip check` is clean, the quality gate passes, and `git check-ignore` confirms that `.env`, `.venv/`, Excel files and caches are ignored.
+**Git checkpoint:** Together with Phase 02 (no commits exist yet).
+
+---
+
+## Phase 02 – Documentation and specification ✅ Done (pending instructor review)
+**Objective:** Define the rules, plan, specification and tests before writing any logic.
+- [x] `CLAUDE.md`: permanent instructions, MVP and privacy rules, development, testing and Git rules
+- [x] `PLAN.md`: this file
+- [x] `SPEC.md`: architecture, data schema, I-MR, baseline gate, OOT/OOS, upload, acceptance criteria
+- [x] `docs/TEST_PLAN.md`: test cases and traceability
+- [x] `docs/08_V2_Backlog.md`: all future features (the single backlog)
+- [x] Obsidian docs updated
+
+**Acceptance:** All the files above exist. No application logic is added. The quality gate passes.
+**Git checkpoint (done by the user):** The first commit on `main`:
+```cmd
+git add .
+git status
+git commit -m "Phase 01-02: project setup, rules, plan, specification and test plan"
+```
+Before committing, confirm that `git status` lists no `.env`, Excel, `.venv` or cache files.
+
+---
+
+## Phase 03 – Synthetic data generator ✅ Done (pending instructor review)
+**Objective:** Create the synthetic workbook and its expected-results manifest **outside** the repository (SPEC §5.1–5.2a).
+- [x] `scripts/generate_demo_data.py` with a required `--output`, an optional `--overwrite`, and fixed seed `20261205`
+- [x] Sheet `QC_RESULTS`, columns `Sample_ID, Date, Product, Test, Result, Phase`. DEMO-P01, Purity, %, LSL 96, USL 100, target mean 98
+- [x] 30 baseline rows, verified before writing: within spec, $\overline{MR}>0$, no I or MR signals
+- [x] 20 monitoring rows: normal, high I inside spec, low I inside spec, below LSL, deliberate MR-only signal. Results within 0–100
+- [x] Markdown manifest of expected scenarios, next to the workbook (not in the input columns)
+- [x] Refuses: paths inside the repository, non-`.xlsx` files, overwriting without `--overwrite`
+- [x] Re-reads the written workbook and verifies it independently
+- [x] Tests (TEST_PLAN §3), including dedicated **OOS-only** classification tests of the generator's oracle (D-016)
+- [x] Generated at `%USERPROFILE%\QC_DATA\DEMO-P01\Purity.xlsx`
+
+```cmd
+cd /d "%USERPROFILE%\QC-OOT-Monitor"
+.venv\Scripts\activate.bat
+python scripts\generate_demo_data.py --output "%USERPROFILE%\QC_DATA\DEMO-P01\Purity.xlsx"
+echo %ERRORLEVEL%
+dir "%USERPROFILE%\QC_DATA\DEMO-P01"
+git status
+```
+To regenerate on purpose: add `--overwrite` (close the file in Excel first).
+
+**Acceptance:** AC-01, AC-02. The workbook exists externally. No Excel file appears in `git status`. The quality gate passes.
+**Git checkpoint:** Commit on `main` (no commit exists yet, so no branch): `Phase 03: synthetic demo data generator`.
+
+---
+
+## Phase 04 – Configuration, loading and validation
+**Objective:** Read the uploaded bytes and validate the structure (SPEC §4, §5.2–5.3).
+- [ ] `config.py`: constants only, with no data path
+- [ ] `data_loader.py`: `.xlsx` bytes → DataFrame (in memory)
+- [ ] `validation.py`: all rules from §5.3, returning every error
+- [ ] Tests with in-memory files (TEST_PLAN §4)
+
+**Acceptance:** AC-03. The quality gate passes.
+**Git checkpoint:** Branch `phase/04-loading-validation`. Commit `Phase 04: config, data loading and validation`.
+
+---
+
+## Phase 05 – SPC calculations and baseline acceptance gate
+**Objective:** I-MR formulas, frozen limits and the gate G1–G5 (SPEC §6–7).
+- [ ] `spc.py`: moving ranges, $\bar{x}$, $\overline{MR}$, I/MR limits, and a gate result with the reason for each condition
+- [ ] Limits are calculated from the baseline only and are frozen
+- [ ] Baseline rows are never removed
+- [ ] Tests against hand-calculated values, and a separate failure test for each gate condition (TEST_PLAN §5)
+
+**Acceptance:** AC-04, AC-05, AC-06, AC-07. The quality gate passes.
+**Git checkpoint:** Branch `phase/05-spc-gate`. Commit `Phase 05: I-MR calculations and baseline gate`.
+
+---
+
+## Phase 06 – Independent OOT and OOS detection
+**Objective:** Single-point rule, two independent flags (SPEC §8).
+- [ ] `detection.py`: `is_oot` and `is_oos`. They run only when the gate passed
+- [ ] Tests: all four outcomes (including dedicated "OOS only" tests with suitable synthetic limits), values exactly on the limits, and independence (TEST_PLAN §6)
+
+**Acceptance:** AC-08. The quality gate passes.
+**Git checkpoint:** Branch `phase/06-detection`. Commit `Phase 06: independent OOT and OOS detection`.
+
+---
+
+## Phase 07 – Charts
+**Objective:** Plotly I and MR charts built from computed results (SPEC §9.2).
+- [ ] `charts.py`: I chart (baseline and monitoring, CL/UCL/LCL, LSL/USL, OOT and OOS markers) and MR chart
+- [ ] No Streamlit import in this module. Functions return `plotly.graph_objects.Figure`
+- [ ] Tests: the figures contain the expected traces and limit lines (TEST_PLAN §7)
+
+**Acceptance:** The quality gate passes.
+**Git checkpoint:** Branch `phase/07-charts`. Commit `Phase 07: Plotly charts`.
+
+---
+
+## Phase 08 – Streamlit application
+**Objective:** The local app with manual upload (SPEC §9).
+- [ ] `app.py`: upload → validation messages → gate status → summary → charts → results table
+- [ ] Monitoring is blocked and explained when the gate fails
+- [ ] No hardcoded path, no automatic refresh, and the file is never saved to disk
+- [ ] Decide and document how `app.py` imports the `src` package
+
+```cmd
+python -m streamlit run app.py
+```
+**Acceptance:** AC-09. The manual checks in TEST_PLAN §8 pass with both synthetic files. The quality gate passes.
+**Git checkpoint:** Branch `phase/08-streamlit-app`. Commit `Phase 08: Streamlit application`.
+
+---
+
+## Phase 09 – End-to-end testing, final documentation and review
+**Objective:** A complete MVP that can be presented.
+- [ ] End-to-end tests: synthetic file → validation → gate → limits → flags, compared to the expected values
+- [ ] Complete the traceability table in TEST_PLAN (every AC → test → result)
+- [ ] Fresh-install check: new `.venv` → install → tests → run the app
+- [ ] Update the README run instructions and complete all Obsidian docs
+- [ ] Demo walkthrough for the instructor
+
+**Acceptance:** AC-01 to AC-10 are all verified, and the instructor approves.
+**Git checkpoint:** Merge to `main`. Tag `v0.1.0-mvp` (done by the user).

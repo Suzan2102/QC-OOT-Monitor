@@ -1,0 +1,185 @@
+# QC-OOT-Monitor
+
+A small Streamlit application for Quality Control (QC) laboratories that monitors
+analytical test results over time with I-MR statistical control charts and flags
+**Out-of-Trend (OOT)** and **Out-of-Specification (OOS)** results.
+
+> **Status:** Planning / setup stage. Application code has not been written yet.
+> All data used by this project is **synthetic and fictional**.
+
+---
+
+## Objectives
+
+- Show the history of one QC test result as an easy-to-read trend.
+- Calculate I-MR (Individuals and Moving Range) control limits.
+- Detect OOS results (outside the specification limits).
+- Detect OOT results (outside the fixed I-chart control limits), independently of OOS.
+- Base every flag on **deterministic, reproducible Python calculations**.
+  No AI or machine-learning model decides whether a result is OOT or OOS.
+- Keep the project small, transparent, and easy to review.
+
+---
+
+## MVP Scope (instructor-approved)
+
+The first version is intentionally limited to:
+
+| Item | MVP value |
+|---|---|
+| Product | `DEMO-P01` (fictional) |
+| Test | Purity (%) |
+| Data source | Synthetic Excel (`.xlsx`) files, uploaded manually in the app |
+| Data location | **Outside** the project directory |
+| Baseline | ≥ 30 observations, must pass the baseline acceptance gate |
+| Monitoring | ≥ 1 observation |
+| Chart type | I-MR control chart, limits frozen from the baseline |
+| Detection | Independent OOT and OOS flags, deterministic Python rules |
+| Interface | Local Streamlit app, no automatic refresh |
+
+Not included: Priority/ERP, RAG, runtime AI, external APIs, multiple products or tests,
+automatic refresh.
+
+### Data
+
+- Only **synthetic** data is used. No real product, batch, or laboratory data.
+- The synthetic generator `scripts/generate_demo_data.py` writes the workbook to an
+  **external path** that you pass with `--output`. It also writes an expected-results manifest
+  next to it. It refuses paths inside the repository and does not overwrite without `--overwrite`.
+- The app has **no hardcoded data path**. You upload the Excel file manually, and it is
+  processed in memory only.
+- Sheet `QC_RESULTS`, columns: `Sample_ID`, `Date`, `Product`, `Test`, `Result`, `Phase`
+  (`baseline` / `monitoring`). Synthetic spec: LSL 96 %, USL 100 %. The full schema is in
+  [SPEC.md](SPEC.md) §5.2.
+
+### Generate the synthetic demo data (Windows CMD)
+
+```cmd
+cd /d "%USERPROFILE%\QC-OOT-Monitor"
+.venv\Scripts\activate.bat
+python scripts\generate_demo_data.py --output "%USERPROFILE%\QC_DATA\DEMO-P01\Purity.xlsx"
+dir "%USERPROFILE%\QC_DATA\DEMO-P01"
+```
+
+### I-MR control chart
+
+For results `x1 ... xn`:
+
+- Moving range: `MR_i = |x_i - x_(i-1)|`
+- Individuals (I) chart:
+  - Center line `CL = mean(x)`
+  - `UCL = mean(x) + 2.66 × mean(MR)`
+  - `LCL = mean(x) - 2.66 × mean(MR)`
+- Moving Range (MR) chart:
+  - Center line `CL = mean(MR)`
+  - `UCL = 3.267 × mean(MR)`
+  - `LCL = 0`
+
+### OOS and OOT detection
+
+- Control limits are calculated from **at least 30 baseline observations** and
+  then kept **fixed**. Monitoring observations are compared to them.
+- The baseline must pass an **acceptance gate**: it must be within spec, with all I and MR
+  points within their control limits and an average moving range above zero.
+  If the gate fails, monitoring is blocked.
+- **OOS:** the result is outside the specification limits for Purity (%).
+  The specification limits are fictional and configurable.
+- **OOT:** the result is outside the fixed I-chart control limits (UCL/LCL).
+- OOT and OOS are evaluated **independently**. A result can be OK, OOT only,
+  OOS only, or both. Full details are in [SPEC.md](SPEC.md).
+
+---
+
+## Project structure
+
+```text
+QC-OOT-Monitor/
+├── CLAUDE.md             # permanent project rules
+├── PLAN.md               # 9 development phases
+├── SPEC.md               # functional and technical specification
+├── src/qc_oot_monitor/   # application package (logic not implemented yet)
+├── tests/                # pytest tests
+├── scripts/              # helper scripts (e.g. synthetic data generator, planned)
+├── docs/                 # Obsidian vault: documentation (Hebrew), incl. TEST_PLAN.md
+├── pyproject.toml        # pytest and Ruff settings
+├── requirements.in       # runtime dependencies
+├── requirements-dev.in   # development dependencies
+└── requirements.txt      # pinned versions
+```
+
+Excel data files are **not** stored here. They are kept outside the project and are
+excluded by `.gitignore`.
+
+---
+
+## Technologies
+
+| Technology | Purpose |
+|---|---|
+| Python 3.12 | Core language |
+| Streamlit | Web user interface |
+| pandas | Data loading and handling |
+| NumPy | Numerical calculations |
+| openpyxl | Reading Excel (`.xlsx`) files |
+| Plotly | Interactive control charts |
+| pytest | Unit tests (development) |
+| Ruff | Linting and formatting (development) |
+
+Dependencies are listed in `requirements.in` (runtime) and
+`requirements-dev.in` (development).
+
+---
+
+## Setup (Windows CMD)
+
+Run these commands from the project folder.
+
+### 1. Create the virtual environment (first time only)
+
+```cmd
+python -m venv .venv
+```
+
+### 2. Activate the virtual environment
+
+```cmd
+.venv\Scripts\activate.bat
+```
+
+### 3. Install dependencies
+
+```cmd
+python -m pip install --upgrade pip
+python -m pip install -r requirements.in
+python -m pip install -r requirements-dev.in
+```
+
+### 4. Check the installation
+
+```cmd
+python -m pip list
+```
+
+### 5. Deactivate when finished
+
+```cmd
+deactivate
+```
+
+> Instructions for running the app will be added once the application code exists.
+
+---
+
+## Future Development (not part of the MVP)
+
+All future ideas (excluded from the current MVP) are kept in one place:
+[docs/08_V2_Backlog.md](docs/08_V2_Backlog.md).
+
+The development phases are listed in [PLAN.md](PLAN.md).
+
+---
+
+## Disclaimer
+
+This is an educational project. All products, batches, and results are fictional.
+It is not a validated system and must not be used for real GMP decisions.

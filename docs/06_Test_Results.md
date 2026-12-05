@@ -1,0 +1,98 @@
+---
+title: Test Results
+project: QC-OOT-Monitor
+tags: [qc-oot-monitor, testing, pytest]
+updated: 2026-12-05
+---
+
+# 06 – Test Results
+
+תוצאות בדיקות אמיתיות בלבד: pytest, Ruff ובדיקות ידניות.
+חזרה ל-[[00_Project_Overview]] · שיטות: [[07_Statistical_Methods]] · יומן: [[01_Development_Log]].
+
+> [!info] מצב נוכחי
+> עד עכשיו הורצו smoke tests של הסביבה ובדיקות של ה-generator (PHASE 03). הבדיקות האלה כוללות את ה-oracle העצמאי של I-MR ו-OOT/OOS. עדיין אין לוגיקת **אפליקציה** (`src/`), ולכן אין עדיין בדיקות של `spc.py` או `detection.py`.
+
+## בדיקות סביבה (Environment checks)
+
+| Date | Phase | Check | Command | Actual result |
+|---|---|---|---|---|
+| 2026-12-05 | 01 | Python in `.venv` | `.venv\Scripts\python.exe --version` | `Python 3.12.15` |
+| 2026-12-05 | 01 | Dependency consistency | `python -m pip check` | `No broken requirements found.` |
+| 2026-12-05 | 01 | Installed packages | `python -m pip list` | streamlit 1.68.0, pandas 3.1.2, numpy 2.5.5, openpyxl 3.1.5, plotly 7.2.0, pytest 9.2.0, ruff 0.17.6 |
+
+## Unit tests (pytest)
+
+| Date | Phase | Command | Passed | Failed | Notes |
+|---|---|---|---|---|---|
+| 2026-12-05 | 01 | `python -m pytest -v` | 6 | 0 | `tests/test_environment.py`: 5 חבילות runtime + `qc_oot_monitor`. זמן ריצה 4.15s |
+| 2026-12-05 | 02 | `python -m pytest -q` | 6 | 0 | אין שינוי בקוד. 2.08s |
+| 2026-12-05 | 02 (re-verification) | `python -m pytest -v` | 6 | 0 | 2.26s |
+| 2026-12-05 | 03 | `python -m pytest -v` | 35 | 0 | 6 environment + 29 generator (`tests/test_generate_demo_data.py`), כולל OOS only ייעודי. 3.70s |
+
+## Lint & format (Ruff)
+
+| Date | Phase | Command | Result |
+|---|---|---|---|
+| 2026-12-05 | 01 | `python -m ruff check .` | `All checks passed!` |
+| 2026-12-05 | 01 | `python -m ruff format --check .` | `13 files already formatted` |
+| 2026-12-05 | 02 | `python -m ruff check .` | `All checks passed!` |
+| 2026-12-05 | 02 | `python -m ruff format --check .` | `17 files already formatted` |
+| 2026-12-05 | 02 (re-verification) | `python -m ruff check .` | `All checks passed!` |
+| 2026-12-05 | 02 (re-verification) | `python -m ruff format --check .` | `17 files already formatted` |
+| 2026-12-05 | 03 (first run) | `python -m ruff check .` | ❌ 4× E501 ([[05_Errors_and_Solutions#E-004 – Ruff: שורות ארוכות (E501) ופורמט]]) |
+| 2026-12-05 | 03 (after fix) | `python -m ruff check .` | `All checks passed!` |
+| 2026-12-05 | 03 (after fix) | `python -m ruff format --check .` | `19 files already formatted` |
+
+## PHASE 03 – generator execution (actual)
+
+| Check | Command (CMD) | Actual result |
+|---|---|---|
+| יצירה | `python scripts\generate_demo_data.py --output "%USERPROFILE%\QC_DATA\DEMO-P01\Purity.xlsx"` | exit 0. `30 baseline + 20 monitoring`. `LCL_I=97.1199 CL=98.0160 UCL_I=98.9121 UCL_MR=1.1006`. `Baseline: accepted (G1-G5 PASS); workbook re-read and verified` |
+| הקובץ קיים | `dir "%USERPROFILE%\QC_DATA\DEMO-P01"` | `Purity.xlsx` 6,595 bytes · `Purity_manifest.md` 4,187 bytes |
+| סירוב לדריסה | הרצה חוזרת בלי `--overwrite` | `ERROR: file already exists ...`, exit **1** |
+| קריאה עצמאית | pandas `read_excel` | sheet `QC_RESULTS`. 6 עמודות. 50 שורות (30/20). Result 95.20–99.46 |
+| אין נתונים ב-repo | `git status` | אין `.xlsx` ואין manifest |
+
+## Documentation checks (PHASE 02)
+
+| Date | Check | Result |
+|---|---|---|
+| 2026-12-05 | CLAUDE.md, PLAN.md, SPEC.md, docs/TEST_PLAN.md, docs/08_V2_Backlog.md קיימים | True ×5 |
+| 2026-12-05 | `docs/V2_BACKLOG.md` לא קיים (אין כפילות) | False ✅ |
+| 2026-12-05 | אין לוגיקת אפליקציה (קובצי `.py`) | רק `__init__.py` ו-`test_environment.py` |
+| 2026-12-05 | אין קובצי Excel ב-repo | 0 |
+
+## Git ignore checks
+
+| Date | Phase | Command | Result |
+|---|---|---|---|
+| 2026-12-05 | 01 | `git check-ignore -v .env .venv/ data.xlsx data.xlsm data.xlsb secrets/x.txt ...` | כולם מוחרגים ✅ |
+| 2026-12-05 | 01 | `git check-ignore src/... tests/... scripts/... pyproject.toml docs/*.md` | אף אחד לא מוחרג (exit 1) ✅ |
+
+## PHASE 02 – final re-verification
+אימות חוזר אחרי תיקון הממצאים A–D (2026-12-05).
+
+| Check | Command / Method | Actual result |
+|---|---|---|
+| 5 קבצים נדרשים | `Test-Path` | True ×5 |
+| אין `V2_BACKLOG.md` בשום מקום | חיפוש רקורסיבי | False ✅ |
+| הקובץ המשובש הוסר | חיפוש `tatus*` בתיקייה הראשית | False ✅ |
+| שלמות הגיבוי | SHA-256 של המקור מול הגיבוי | זהה (`1FABD982…C15B`), 33,366 bytes |
+| ביטויים ישנים (10 תבניות) | סקריפט Python read-only | 0 התאמות (אחרי עדכון D-000) |
+| Wiki links | סקריפט Python (79 קישורים מחוץ לבלוקי קוד) | 0 שבורים |
+| מונחי היקף בקובצי הליבה | סקריפט Python | כל המונחים קיימים ב-SPEC וב-README. CLAUDE ו-PLAN הושלמו (≥ 1 monitoring, סיכום היקף) |
+| אין לוגיקת אפליקציה | רשימת `.py` | רק `__init__.py` ו-`test_environment.py`. `app.py` לא קיים |
+| אין Excel ב-repo | חיפוש | 0 |
+| `.env` | `git check-ignore` / `git ls-files --cached` | מוחרג, ולא ב-index |
+
+## בדיקות מתוכננות
+כל מקרי הבדיקה המתוכננים (T-GEN, T-VAL, T-SPC, T-GATE, T-DET, T-CHT, M, T-E2E) נמצאים ב-[[TEST_PLAN]].
+
+## Commands (Windows CMD)
+```cmd
+.venv\Scripts\activate.bat
+python -m pytest -v
+python -m ruff check .
+python -m ruff format --check .
+```

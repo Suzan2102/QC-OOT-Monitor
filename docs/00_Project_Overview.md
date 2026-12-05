@@ -1,0 +1,109 @@
+---
+title: Project Overview
+project: QC-OOT-Monitor
+tags: [qc-oot-monitor, overview, mvp]
+updated: 2026-12-05
+---
+
+# 00 – Project Overview
+
+> [!info] סטטוס נוכחי
+> שלב **Setup / Documentation**. עדיין לא נכתב קוד אפליקציה (application code).
+> כל הנתונים בפרויקט **סינתטיים ובדיוניים** (synthetic data only).
+
+## תיאור הפרויקט
+**QC-OOT-Monitor** היא אפליקציית Streamlit קטנה למעבדות Quality Control (QC).
+האפליקציה מציגה מגמה של תוצאות בדיקה לאורך זמן באמצעות **I-MR control chart**,
+ומסמנת תוצאות **OOT** (Out-of-Trend) ו-**OOS** (Out-of-Specification).
+
+## מטרות (Objectives)
+- להציג את היסטוריית התוצאות של בדיקה אחת כגרף מגמה ברור.
+- לחשב גבולות בקרה (control limits) לפי שיטת I-MR. ראו [[07_Statistical_Methods]].
+- לזהות OOS ו-OOT באמצעות **חישובי Python דטרמיניסטיים (deterministic)**. אין AI ואין ML בהחלטה.
+- לשמור על פרויקט קטן, שקוף וקל לבדיקה.
+
+## היקף MVP מאושר על-ידי המנחה (Instructor-approved MVP scope)
+
+| פריט | ערך ב-MVP |
+|---|---|
+| Product | `DEMO-P01` (בדיוני) |
+| Test | Purity (%) |
+| Data source | Excel סינתטי (`.xlsx`, גיליון `QC_RESULTS`) שמעלים **ידנית** באפליקציה. Spec 96–100 %, ממוצע יעד 98 % |
+| Data location | **מחוץ** לתיקיית הפרויקט. אין נתיב runtime קשיח |
+| Baseline | ≥ 30 תצפיות, חייב לעבור את ה-baseline acceptance gate (G1–G5) |
+| Monitoring | ≥ 1 תצפית |
+| Chart | I-MR control chart, גבולות קפואים מה-baseline בלבד |
+| Detection | OOT ו-OOS **בלתי תלויים**, single-point rule, חישוב דטרמיניסטי |
+| Interface | Streamlit מקומי, ללא refresh אוטומטי |
+| Excluded | Priority/ERP, RAG, runtime AI, External APIs, ריבוי מוצרים |
+
+המקורות המחייבים: `CLAUDE.md` (כללים), `PLAN.md` (שלבים), `SPEC.md` (מפרט).
+
+> [!warning] גבולות ההיקף
+> כל מה שנמצא מחוץ לטבלה הזו שייך ל-[[08_V2_Backlog]] ולא ייושם ב-MVP.
+> כל שינוי בהיקף מתועד ב-[[03_Decision_Log]].
+
+## טכנולוגיות (Tech stack)
+Python 3.12 · Streamlit · pandas · NumPy · openpyxl · Plotly · pytest · Ruff
+פרטים והסברים נמצאים ב-[[02_Knowledge_Base]].
+
+## מבנה הפרויקט (נכון לעכשיו)
+```text
+QC-OOT-Monitor/
+├── CLAUDE.md             # permanent project rules
+├── PLAN.md               # 9 development phases
+├── SPEC.md               # functional & technical specification
+├── src/qc_oot_monitor/   # application package (no logic yet)
+├── tests/                # pytest tests
+├── scripts/              # helper scripts (planned)
+├── docs/                 # Obsidian vault (this folder)
+├── .gitignore
+├── pyproject.toml        # pytest + Ruff settings
+├── README.md
+├── requirements.in
+├── requirements-dev.in
+└── requirements.txt
+```
+
+## Checklist – התקדמות הפיתוח (Development progress)
+פירוט מלא של כל שלב נמצא ב-[[01_Development_Log]]. המספור הוא של המנחה.
+
+### PHASE 01 – Project setup ✅
+- [x] בדיקת סביבת Windows ו-Python פעיל (`.venv`, Python 3.12.15)
+- [x] תיקיות `src/`, `tests/`, `scripts/`, `docs/`
+- [x] `README.md`, `.gitignore`, `requirements.in`, `requirements-dev.in`, `pyproject.toml`
+- [x] `.gitignore` מחריג את `.venv`, caches, `.env`, secrets וכל קובצי Excel (נבדק עם `git check-ignore`)
+- [x] Smoke tests: `6 passed`; Ruff: `All checks passed!`
+- [ ] סקירה ואישור של המנחה
+
+### PHASE 02 – Documentation & specification ✅
+- [x] `CLAUDE.md`, `PLAN.md`, `SPEC.md` בתיקייה הראשית
+- [x] [[TEST_PLAN]] – תוכנית בדיקות ו-traceability
+- [x] [[08_V2_Backlog]] – ה-backlog היחיד
+- [x] Baseline acceptance gate, OOT ו-OOS בלתי תלויים, העלאה ידנית – ראו [[07_Statistical_Methods]]
+- [ ] סקירה ואישור של המנחה
+
+### PHASE 03 – Synthetic data generator ✅
+- [x] `scripts/generate_demo_data.py` (`--output` חובה, `--overwrite`, seed קבוע)
+- [x] `Purity.xlsx` + `Purity_manifest.md` נוצרו ב-`%USERPROFILE%\QC_DATA\DEMO-P01\` (מחוץ ל-repo)
+- [x] 35 בדיקות pytest עוברות, כולל OOS only ייעודי ([[06_Test_Results]])
+- [ ] סקירה ואישור של המנחה
+
+### שלבים הבאים (לפי `PLAN.md`)
+- [ ] PHASE 04 – Config, loading & validation
+- [ ] PHASE 05 – SPC calculations & baseline gate
+- [ ] PHASE 06 – Independent OOT/OOS detection
+- [ ] PHASE 07 – Charts
+- [ ] PHASE 08 – Streamlit app
+- [ ] PHASE 09 – E2E testing, final docs & review
+
+## ניווט
+- [[01_Development_Log]] – יומן פיתוח לפי שלבים
+- [[02_Knowledge_Base]] – מושגים ומונחים
+- [[03_Decision_Log]] – החלטות והנימוקים להן
+- [[04_Prompts_Library]] – פרומפטים שבהם השתמשנו
+- [[05_Errors_and_Solutions]] – שגיאות ופתרונות
+- [[06_Test_Results]] – תוצאות בדיקות
+- [[07_Statistical_Methods]] – שיטות סטטיסטיות
+- [[08_V2_Backlog]] – רעיונות לגרסה הבאה (ה-backlog היחיד)
+- [[TEST_PLAN]] – תוכנית בדיקות
