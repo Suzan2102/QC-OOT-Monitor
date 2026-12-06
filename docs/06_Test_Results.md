@@ -65,6 +65,8 @@ updated: 2026-12-05
 | טעינה | `load_workbook(Path(...).read_bytes())` (לזיכרון בלבד) | 50 שורות, 6 עמודות, `baseline` 30 / `monitoring` 20 |
 | Validation | `validate(df)` | ❌ שגיאה אחת: `V08 'Product' must be exactly 'DEMO-P01', found '<redacted product name>' at rows 2…51` |
 | השוואה ל-generator | `build_dataset()` מול הקובץ | 5 עמודות זהות; `Product` שונה ב-50 שורות. הקובץ נערך ידנית (09:58, 10,280 bytes) |
+| יצירה מחדש | `generate_demo_data.py --output ... --overwrite` | exit 0. `G1-G5 PASS; workbook re-read and verified`. 6,595 / 4,187 bytes |
+| Validation אחרי יצירה מחדש | `validate(load_workbook(...))` | ✅ **0 issues**. 50 שורות, `Product` = `DEMO-P01` |
 
 ## Documentation checks (PHASE 02)
 

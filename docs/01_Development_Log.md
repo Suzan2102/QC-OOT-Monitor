@@ -243,7 +243,7 @@ git status
 [[03_Decision_Log#D-020 – כללי טעינה ו-validation (PHASE 04)]]
 
 ### Unresolved issues
-- **הקובץ החיצוני נערך:** `Product` = `<redacted product name>`. צריך להחליט: ליצור אותו מחדש עם `--overwrite`, או שזו הייתה בדיקה ידנית מכוונת.
+- ~~**הקובץ החיצוני נערך:** `Product` = `<redacted product name>`.~~ ✅ נפתר 2026-12-06: לבקשת המשתמשת הקובץ נוצר מחדש עם `--overwrite`. exit 0, אותם גבולות (`LCL_I=97.1199 CL=98.0160 UCL_I=98.9121 UCL_MR=1.1006`), `Purity.xlsx` 6,595 bytes, `Purity_manifest.md` 4,187 bytes. `validate()` → **0 issues**, `Product` = `DEMO-P01` בלבד.
 - **תאריכים כטקסט נדחים:** רק תא שמעוצב כ-Date ב-Excel מתקבל. זה מכוון (אין המרה שקטה), אבל כדאי שהמנחה יאשר.
 - **אישור המנחה:** חריגת MR ב-monitoring (משלב 03) עדיין פתוחה.
 
