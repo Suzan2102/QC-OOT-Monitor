@@ -53,9 +53,9 @@ QC-OOT-Monitor/
 ├── CLAUDE.md             # permanent project rules
 ├── PLAN.md               # 9 development phases
 ├── SPEC.md               # functional & technical specification
-├── src/qc_oot_monitor/   # application package (no logic yet)
+├── src/qc_oot_monitor/   # config, data_loader, validation (Phase 04)
 ├── tests/                # pytest tests
-├── scripts/              # helper scripts (planned)
+├── scripts/              # generate_demo_data.py (Phase 03)
 ├── docs/                 # Obsidian vault (this folder)
 ├── .gitignore
 ├── pyproject.toml        # pytest + Ruff settings
@@ -90,7 +90,13 @@ QC-OOT-Monitor/
 - [ ] סקירה ואישור של המנחה
 
 ### שלבים הבאים (לפי `PLAN.md`)
-- [ ] PHASE 04 – Config, loading & validation
+### PHASE 04 – Config, loading & validation ✅
+- [x] `config.py`, `data_loader.py`, `validation.py` ב-`src/qc_oot_monitor/`
+- [x] טעינה מהזיכרון בלבד; נתיב נדחה; שום דבר לא נכתב לדיסק
+- [x] כל השגיאות מוחזרות יחד, עם מספרי שורות ב-Excel (CFG, V01–V11)
+- [x] 119 בדיקות pytest עוברות ([[06_Test_Results]])
+- [ ] סקירה ואישור של המנחה
+
 - [ ] PHASE 05 – SPC calculations & baseline gate
 - [ ] PHASE 06 – Independent OOT/OOS detection
 - [ ] PHASE 07 – Charts

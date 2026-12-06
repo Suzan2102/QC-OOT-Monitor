@@ -88,15 +88,16 @@ To regenerate on purpose: add `--overwrite` (close the file in Excel first).
 
 ---
 
-## Phase 04 – Configuration, loading and validation
+## Phase 04 – Configuration, loading and validation ✅ Done (pending instructor review)
 **Objective:** Read the uploaded bytes and validate the structure (SPEC §4, §5.2–5.3).
-- [ ] `config.py`: constants only, with no data path
-- [ ] `data_loader.py`: `.xlsx` bytes → DataFrame (in memory)
-- [ ] `validation.py`: all rules from §5.3, returning every error
-- [ ] Tests with in-memory files (TEST_PLAN §4)
+- [x] `config.py`: constants only, with no data path, plus `check_spec_config()`
+- [x] `data_loader.py`: `.xlsx` bytes or file-like object → DataFrame, in memory only. Paths are refused
+- [x] `validation.py`: all rules from §5.3 (CFG, V01–V11), returning every error with Excel row numbers
+- [x] No sorting, filling in or dropping of rows. `Phase` must be exactly `baseline`/`monitoring` (D-020)
+- [x] Tests with in-memory files (TEST_PLAN §4): `test_config.py`, `test_data_loader.py`, `test_validation.py`
 
 **Acceptance:** AC-03. The quality gate passes.
-**Git checkpoint:** Branch `phase/04-loading-validation`. Commit `Phase 04: config, data loading and validation`.
+**Git checkpoint:** Branch `phase/04-loading-validation` (created from `dev`). Commit (by the user) `Phase 04: config, data loading and validation`.
 
 ---
 

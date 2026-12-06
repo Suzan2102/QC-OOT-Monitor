@@ -53,23 +53,34 @@ updated: 2026-12-05
 > [!note] "OOS only" במודול האפליקציה
 > T-GEN-14 בודק את ה-oracle של ה-generator. מודול האפליקציה `detection.py` ייבדק בנפרד בשלב 06 (T-DET-03).
 
-## 4. Loading and validation (PHASE 04)
+## 4. Loading and validation (PHASE 04) – מומש
+כל הקבצים נבנים **בזיכרון** (`tests/xlsx_factory.py`, `BytesIO`), בלי generator ובלי דיסק.
+הקבצים: `tests/test_config.py`, `tests/test_data_loader.py`, `tests/test_validation.py`.
 
-| ID | Test | Expected | AC |
-|---|---|---|---|
-| T-VAL-01 | קובץ תקין | אין שגיאות | AC-03 |
-| T-VAL-02 | חסר הגיליון `QC_RESULTS` | שגיאה מתאימה | AC-03 |
-| T-VAL-03 | חסרה עמודה | שגיאה שמציינת את שם העמודה | AC-03 |
-| T-VAL-04 | תא ריק | שגיאה עם מספר השורה | AC-03 |
-| T-VAL-05 | `result` לא מספרי | שגיאה | AC-03 |
-| T-VAL-06 | `test_date` לא תקין | שגיאה | AC-03 |
-| T-VAL-07 | `Sample_ID` כפול | שגיאה שמציינת את ה-ID | AC-03 |
-| T-VAL-08 | מוצר, בדיקה או יחידה אחרים | שגיאה | AC-03 |
-| T-VAL-09 | ערך `phase` לא חוקי | שגיאה | AC-03 |
-| T-VAL-10 | 29 תצפיות baseline | שגיאה (מינימום 30) | AC-03 |
-| T-VAL-11 | 0 תצפיות monitoring | שגיאה | AC-03 |
-| T-VAL-12 | baseline אחרי monitoring בסדר התאריכים | שגיאה | AC-03 |
-| T-VAL-13 | כמה שגיאות באותו קובץ | **כל** השגיאות מוחזרות | AC-03 |
+| ID | Test | Expected | AC | Status |
+|---|---|---|---|---|
+| T-VAL-01 | קובץ תקין | אין שגיאות. ה-DataFrame לא משתנה | AC-03 | ✅ |
+| T-VAL-02 | חסר הגיליון `QC_RESULTS` | `DataLoadError` שמציג את שמות הגיליונות שנמצאו | AC-03 | ✅ |
+| T-VAL-03 | חסרה עמודה / עמודה נוספת / אותיות שונות בשם | V01 עם שם העמודה | AC-03 | ✅ |
+| T-VAL-04 | תא ריק, תא עם רווחים בלבד, שורה ריקה לגמרי | V03 עם העמודה ומספר השורה ב-Excel | AC-03 | ✅ |
+| T-VAL-05 | `Result` טקסט (`"98.5"`, `"<0.05"`, `"98%"`), bool, inf, מחוץ ל-0–100 | V07. הקצוות 0 ו-100 מתקבלים | AC-03 | ✅ |
+| T-VAL-06 | `Date` טקסט או מספר; תאריך כפול (גם באותו יום בשעות שונות); סדר הפוך | V05 / V06 עם השורות | AC-03 | ✅ |
+| T-VAL-07 | `Sample_ID` כפול או מספרי | V04 עם ה-ID והשורות | AC-03 | ✅ |
+| T-VAL-08 | מוצר או בדיקה אחרים (גם אותיות קטנות או רווח מיותר) | V08 | AC-03 | ✅ |
+| T-VAL-09 | `Phase` לא חוקי (`Baseline`, `MONITORING`, `validation`) | V09 | AC-03 | ✅ |
+| T-VAL-10 | 29 תצפיות baseline | V10 (מינימום 30) | AC-03 | ✅ |
+| T-VAL-11 | 0 תצפיות monitoring | V10 | AC-03 | ✅ |
+| T-VAL-12 | baseline אחרי monitoring | V11 עם השורה | AC-03 | ✅ |
+| T-VAL-13 | כמה שגיאות באותו קובץ | **כל** השגיאות מוחזרות יחד | AC-03 | ✅ |
+| T-VAL-14 | גיליון עם כותרות בלבד / גיליון ריק לגמרי | V02 / V01 | AC-03 | ✅ |
+| T-VAL-15 | הגדרת Spec לא תקינה (LSL ≥ USL, NaN, inf, מחוץ ל-0–100, מינימום 0) | CFG | AC-03 | ✅ |
+| T-VAL-16 | הנתונים של ה-generator (בזיכרון) | אין שגיאות (תאימות לשלב 03) | AC-03 | ✅ |
+| T-LOAD-01 | bytes ו-file-like object (גם אחרי קריאה קודמת) | נטען, הסדר נשמר, ערכים לא מומרים | AC-03 | ✅ |
+| T-LOAD-02 | נתיב (`str`/`Path`) או סוג אחר | `TypeError`: רק נתונים בזיכרון | AC-09 | ✅ |
+| T-LOAD-03 | קובץ ריק, CSV, xlsx פגום, ZIP שאינו workbook | `DataLoadError` עם הוראה מה לעשות | AC-03 | ✅ |
+| T-LOAD-04 | טקסט כמו `n/a`, `NA`, `-` | נשאר טקסט ולא הופך לערך חסר | AC-03 | ✅ |
+| T-LOAD-05 | טעינה לא כותבת לדיסק | התיקייה הנוכחית נשארת ריקה | AC-09 | ✅ |
+| T-CFG-01 | קבועים לפי SPEC §4, ואין נתיב נתונים ב-`config.py` | עובר | AC-09 | ✅ |
 
 ## 5. SPC calculations and baseline gate (PHASE 05)
 
@@ -138,7 +149,7 @@ updated: 2026-12-05
 |---|---|---|
 | AC-01 | T-GEN-01…08, M-07 | ✅ T-GEN (Phase 03) · 🔲 M-07 |
 | AC-02 | T-GEN-09 | ✅ (Phase 03) |
-| AC-03 | T-VAL-01…13, M-05 | 🔲 |
+| AC-03 | T-VAL-01…16, T-LOAD-01…05, M-05 | ✅ unit tests (M-05 in Phase 08) |
 | AC-04 | T-SPC-01/02/03/05 | 🔲 |
 | AC-05 | T-GATE-01…08, T-DET-07, M-04 | 🔲 |
 | AC-06 | T-GATE-09 | 🔲 |

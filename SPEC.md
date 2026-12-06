@@ -79,14 +79,15 @@ File type `.xlsx`, sheet **`QC_RESULTS`**, one row per sample:
 
 | Column | Type | Rule |
 |---|---|---|
-| `Sample_ID` | text | Unique, for example `DEMO-P01-S001` |
-| `Date` | date | Valid date |
-| `Product` | text | Must equal `DEMO-P01` |
-| `Test` | text | Must equal `Purity` |
-| `Result` | number | Purity in %. Numeric, not empty, within 0–100 |
-| `Phase` | text | `baseline` or `monitoring` |
+| `Sample_ID` | text | Unique, not blank, for example `DEMO-P01-S001` |
+| `Date` | date | A real Excel date (not text). Unique: one observation per calendar date |
+| `Product` | text | Exactly `DEMO-P01` (case-sensitive) |
+| `Test` | text | Exactly `Purity` (case-sensitive) |
+| `Result` | number | Purity in %. A finite number (not text), within 0–100 inclusive |
+| `Phase` | text | Exactly `baseline` or `monitoring` (lowercase, D-020) |
 
-Rows are ordered by `Date`, then by `Sample_ID`.
+Exactly these six columns, with these names (case-sensitive), and no extra columns.
+Rows must **already** be in strictly increasing `Date` order in the file. The app never sorts them.
 
 ### 5.2a Expected-results manifest
 - The manifest is written next to the workbook as `<name>_manifest.md` (outside the repository).
@@ -94,15 +95,31 @@ Rows are ordered by `Date`, then by `Sample_ID`.
   MR-signal results for each monitoring row.
 - Expected results are **never** stored in the workbook's input columns.
 
-### 5.3 Validation rules (`validation.py`)
-If any rule fails, the file is rejected. **All** failures are listed, each with a clear message.
-1. The sheet `QC_RESULTS` exists and contains all six required columns.
-2. No empty cells in required columns.
-3. `Result` is numeric and within 0–100, and `Date` is a valid date.
-4. `Sample_ID` values are unique.
-5. Only `DEMO-P01` and `Purity` appear, and `Phase` is only `baseline` or `monitoring`.
-6. There are at least 30 `baseline` rows and at least 1 `monitoring` row.
-7. All baseline rows come **before** all monitoring rows in date order.
+### 5.3 Loading and validation rules (`data_loader.py`, `validation.py`)
+**Loading** (`load_workbook`) reads bytes or a file-like object **in memory only**. A file path is
+refused (`TypeError`), and nothing is written to disk. Cell values are read as they are
+(`dtype=object`): text such as `n/a` stays text, and only truly empty cells are empty.
+The upload is rejected (`DataLoadError`) if it is empty, is not an `.xlsx` workbook, is damaged,
+or has no `QC_RESULTS` sheet.
+
+**Validation** (`validate`) returns **all** failures, each with a rule code, a clear message that
+says how to fix it, and the Excel row numbers (the header is row 1). If any rule fails, the file
+is rejected. Nothing is sorted, filled in, corrected or removed.
+
+| Code | Rule |
+|---|---|
+| CFG | The spec configuration is valid: LSL and USL are finite numbers within 0–100 and LSL < USL; minimum counts are whole numbers ≥ 1 |
+| V01 | Exactly the six required columns (§5.2), case-sensitive. Missing columns stop further checks |
+| V02 | At least one data row |
+| V03 | No empty cells in the required columns; completely empty rows are reported, not dropped |
+| V04 | `Sample_ID` is text and unique |
+| V05 | `Date` is a real Excel date |
+| V06 | Dates are unique (by calendar day) and in strictly increasing order as stored |
+| V07 | `Result` is a finite number within 0–100 |
+| V08 | Only `DEMO-P01` and `Purity` |
+| V09 | `Phase` is only `baseline` or `monitoring` |
+| V10 | At least 30 `baseline` rows and at least 1 `monitoring` row |
+| V11 | All baseline rows come **before** all monitoring rows |
 
 Validation checks the file structure only. Statistical acceptance is checked by the gate (§6).
 
@@ -203,8 +220,8 @@ config.py  ◄── constants used by all modules
 | Module | Responsibility | Imports Streamlit? |
 |---|---|---|
 | `src/qc_oot_monitor/config.py` | Constants: product, test, unit, LSL/USL, minimum counts, column names, sheet name, I-MR constants. **No data path.** | No |
-| `src/qc_oot_monitor/data_loader.py` | Read the uploaded `.xlsx` bytes from memory into a DataFrame | No |
-| `src/qc_oot_monitor/validation.py` | Schema and content validation (§5.3). Returns a list of errors | No |
+| `src/qc_oot_monitor/data_loader.py` | Read the uploaded `.xlsx` bytes from memory into a DataFrame (paths refused, nothing written to disk) | No |
+| `src/qc_oot_monitor/validation.py` | Schema and content validation (§5.3). Returns a list of `ValidationIssue` (rule, message, rows) | No |
 | `src/qc_oot_monitor/spc.py` | Moving ranges, frozen I-MR limits, baseline acceptance gate (§6–7) | No |
 | `src/qc_oot_monitor/detection.py` | Independent `is_oot` and `is_oos` flags (§8) | No |
 | `src/qc_oot_monitor/charts.py` | Build the Plotly I and MR figures from computed results | No |
@@ -218,7 +235,7 @@ The way `app.py` imports the `src` package is decided in Phase 08.
 |---|---|
 | AC-01 | The generator writes the workbook and manifest only to the given external `--output` path. It refuses paths inside the repo, a non-`.xlsx` extension, and overwriting without `--overwrite` |
 | AC-02 | Running the generator twice with the same arguments produces identical data |
-| AC-03 | Every validation rule in §5.3 rejects a matching invalid file with a specific message |
+| AC-03 | Every loading and validation rule in §5.3 rejects a matching invalid file with a specific, actionable message, and all failures are reported together |
 | AC-04 | I-MR values match hand calculations within 1e-9 |
 | AC-05 | Each gate condition G1–G5 can fail on its own. A failure blocks monitoring and is explained |
 | AC-06 | Baseline rows are never removed or changed by the app |

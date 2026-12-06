@@ -203,6 +203,50 @@ dir "%USERPROFILE%\QC_DATA\DEMO-P01"
 - **Bytes:** קובץ ה-`.xlsx` לא זהה ביט-אחר-ביט בין הרצות, כי openpyxl כותב חותמות זמן. **הנתונים** וה-manifest זהים.
 - **אישור המנחה:** עדיין לא התקבלה החלטה אם חריגת MR בתקופת ה-monitoring היא להצגה בלבד.
 
+## PHASE 04 – Configuration, loading & validation
+- **Date:** 2026-12-06
+- **Purpose:** לקרוא את קובץ ה-Excel שהמשתמש מעלה, **בזיכרון בלבד**, ולבדוק שהמבנה והתוכן תקינים לפני כל חישוב. אין SPC ואין UI בשלב הזה.
+- **Status:** ✅ Done (מחכה לסקירה של המנחה)
+- **Git:** branch חדש `phase/04-loading-validation` נוצר מ-`dev`. לא בוצע commit או push.
+
+### Files
+| File | Change |
+|---|---|
+| `src/qc_oot_monitor/config.py` | **חדש**: קבועים (מוצר, בדיקה, יחידה, LSL/USL, מינימום, schema, קבועי I-MR) ו-`check_spec_config()`. אין נתיב |
+| `src/qc_oot_monitor/data_loader.py` | **חדש**: `load_workbook()` מ-bytes או file-like object. נתיב נדחה. `DataLoadError` עם הוראות |
+| `src/qc_oot_monitor/validation.py` | **חדש**: `validate()` מחזיר רשימת `ValidationIssue` (rule, message, rows) |
+| `tests/xlsx_factory.py` | **חדש**: בניית workbooks קטנים בזיכרון לבדיקות |
+| `tests/test_config.py` · `test_data_loader.py` · `test_validation.py` | **חדש**: 18 + 20 + 46 בדיקות |
+| `SPEC.md` | §5.2 (כללי עמודות ותאריכים), §5.3 (טבלת כללים CFG, V01–V11), §10, AC-03 |
+| `PLAN.md` | שלב 04 סומן כבוצע |
+| `docs/00`, `01`, `02`, `03`, `04`, `05`, `06`, `TEST_PLAN` | עודכנו |
+
+### Commands (Windows CMD)
+```cmd
+git switch -c phase/04-loading-validation
+python -m pytest -v
+python -m ruff check .
+python -m ruff format --check .
+git status
+```
+
+### Verification (actual)
+- **Tests:** `119 passed` (6 environment + 29 generator + 18 config + 20 loader + 46 validation).
+- **Ruff:** בהרצה הראשונה 2× B905 ו-2× I001, ואחרי תיקון E501 אחד. בסוף `All checks passed!` ו-`26 files already formatted`.
+- **באג שנמצא ע"י בדיקה:** pandas הפך את הטקסט `"n/a"` לערך חסר בשקט. תוקן ([[05_Errors_and_Solutions#E-005 – pandas הופך טקסט כמו "n/a" לערך חסר]]).
+- **בדיקה על הקובץ החיצוני** (`Purity.xlsx`, נקרא לזיכרון בלבד): 50 שורות (30/20). התקבלה שגיאה אחת: `V08 'Product' must be exactly 'DEMO-P01', found '<redacted product name>' at rows 2…51`.
+  - השוואה ל-generator: `Sample_ID`, `Date`, `Test`, `Result`, `Phase` זהים; רק `Product` שונה.
+  - הקובץ נשמר ב-09:58 (ה-generator רץ ב-09:44) והגודל עלה מ-6,595 ל-10,280 bytes, כלומר הוא נערך ידנית ב-Excel אחרי שנוצר.
+  - הוולידציה עשתה בדיוק מה שצריך: דחתה את הקובץ עם הודעה ברורה. הקובץ **לא שונה** על-ידי.
+
+### Decisions
+[[03_Decision_Log#D-020 – כללי טעינה ו-validation (PHASE 04)]]
+
+### Unresolved issues
+- **הקובץ החיצוני נערך:** `Product` = `<redacted product name>`. צריך להחליט: ליצור אותו מחדש עם `--overwrite`, או שזו הייתה בדיקה ידנית מכוונת.
+- **תאריכים כטקסט נדחים:** רק תא שמעוצב כ-Date ב-Excel מתקבל. זה מכוון (אין המרה שקטה), אבל כדאי שהמנחה יאשר.
+- **אישור המנחה:** חריגת MR ב-monitoring (משלב 03) עדיין פתוחה.
+
 ---
 
 ## תבנית לשלב חדש (Phase template)

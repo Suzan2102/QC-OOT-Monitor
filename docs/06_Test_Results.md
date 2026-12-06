@@ -11,7 +11,7 @@ updated: 2026-12-05
 חזרה ל-[[00_Project_Overview]] · שיטות: [[07_Statistical_Methods]] · יומן: [[01_Development_Log]].
 
 > [!info] מצב נוכחי
-> עד עכשיו הורצו smoke tests של הסביבה ובדיקות של ה-generator (PHASE 03). הבדיקות האלה כוללות את ה-oracle העצמאי של I-MR ו-OOT/OOS. עדיין אין לוגיקת **אפליקציה** (`src/`), ולכן אין עדיין בדיקות של `spc.py` או `detection.py`.
+> הורצו smoke tests של הסביבה, בדיקות של ה-generator (PHASE 03) ובדיקות של `config`, `data_loader` ו-`validation` (PHASE 04). עדיין אין `spc.py` או `detection.py`.
 
 ## בדיקות סביבה (Environment checks)
 
@@ -29,6 +29,8 @@ updated: 2026-12-05
 | 2026-12-05 | 02 | `python -m pytest -q` | 6 | 0 | אין שינוי בקוד. 2.08s |
 | 2026-12-05 | 02 (re-verification) | `python -m pytest -v` | 6 | 0 | 2.26s |
 | 2026-12-05 | 03 | `python -m pytest -v` | 35 | 0 | 6 environment + 29 generator (`tests/test_generate_demo_data.py`), כולל OOS only ייעודי. 3.70s |
+| 2026-12-06 | 04 (first run) | `python -m pytest -q` | 113 | 1 | ❌ T-VAL-13: `n/a` הפך לערך חסר ([[05_Errors_and_Solutions#E-005 – pandas הופך טקסט כמו "n/a" לערך חסר]]) |
+| 2026-12-06 | 04 (after fix) | `python -m pytest -q` | 119 | 0 | 6 env + 29 generator + 18 config + 20 loader + 46 validation |
 
 ## Lint & format (Ruff)
 
@@ -43,6 +45,9 @@ updated: 2026-12-05
 | 2026-12-05 | 03 (first run) | `python -m ruff check .` | ❌ 4× E501 ([[05_Errors_and_Solutions#E-004 – Ruff: שורות ארוכות (E501) ופורמט]]) |
 | 2026-12-05 | 03 (after fix) | `python -m ruff check .` | `All checks passed!` |
 | 2026-12-05 | 03 (after fix) | `python -m ruff format --check .` | `19 files already formatted` |
+| 2026-12-06 | 04 (first run) | `python -m ruff check .` | ❌ 2× B905 (`zip()` בלי `strict=`), 2× I001 (סדר imports) |
+| 2026-12-06 | 04 (after fix) | `python -m ruff check .` | `All checks passed!` |
+| 2026-12-06 | 04 (after fix) | `python -m ruff format --check .` | `26 files already formatted` |
 
 ## PHASE 03 – generator execution (actual)
 
@@ -53,6 +58,13 @@ updated: 2026-12-05
 | סירוב לדריסה | הרצה חוזרת בלי `--overwrite` | `ERROR: file already exists ...`, exit **1** |
 | קריאה עצמאית | pandas `read_excel` | sheet `QC_RESULTS`. 6 עמודות. 50 שורות (30/20). Result 95.20–99.46 |
 | אין נתונים ב-repo | `git status` | אין `.xlsx` ואין manifest |
+
+## PHASE 04 – validation of the external workbook (actual)
+| Check | Method | Actual result |
+|---|---|---|
+| טעינה | `load_workbook(Path(...).read_bytes())` (לזיכרון בלבד) | 50 שורות, 6 עמודות, `baseline` 30 / `monitoring` 20 |
+| Validation | `validate(df)` | ❌ שגיאה אחת: `V08 'Product' must be exactly 'DEMO-P01', found '<redacted product name>' at rows 2…51` |
+| השוואה ל-generator | `build_dataset()` מול הקובץ | 5 עמודות זהות; `Product` שונה ב-50 שורות. הקובץ נערך ידנית (09:58, 10,280 bytes) |
 
 ## Documentation checks (PHASE 02)
 

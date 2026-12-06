@@ -78,6 +78,19 @@ updated: 2026-12-05
 - **Verification:** `All checks passed!` ו-`19 files already formatted`. 35 בדיקות עוברות.
 - **Status:** ✅ Resolved
 
+## E-005 – pandas הופך טקסט כמו "n/a" לערך חסר
+- **Date:** 2026-12-06
+- **Phase:** [[01_Development_Log#PHASE 04 – Configuration, loading & validation]]
+- **Severity:** Medium (הודעת שגיאה מטעה למשתמש)
+- **Command:** `python -m pytest -v`
+- **Error message:** `test_val_13_all_errors_are_returned_together`: `Extra items in the left set: 'V07'`
+- **Symptom:** תא `Result` עם הטקסט `n/a` דווח כ"תא ריק" (V03) ולא כ"חייב להיות מספר" (V07).
+- **Root cause:** כברירת מחדל `pd.read_excel` הופך מחרוזות כמו `n/a`, `NA`, `NaN`, `null` לערך חסר (NaN). זו המרה שקטה.
+- **Solution:** ב-`load_workbook` נוספו `keep_default_na=False, na_values=[]`. עכשיו רק תא ריק באמת נחשב ריק (`""`).
+- **Verification:** בדיקה חדשה `test_text_like_missing_markers_stay_text` (5 מקרים). `119 passed`.
+- **Prevention:** לקרוא נתונים "כמו שהם" ולתת ל-validation להחליט.
+- **Status:** ✅ Resolved
+
 ---
 
 ## תבנית לשגיאה חדשה (Error template)

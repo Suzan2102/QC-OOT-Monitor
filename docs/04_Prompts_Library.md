@@ -69,6 +69,13 @@ updated: 2026-12-05
 - **Result:** ראו [[01_Development_Log#PHASE 03 – Synthetic data generator]].
 - **Lessons learned:** הגדרת שלב מפורטת יכולה לסתור את SPEC שנכתב קודם. כדאי להציג את הסתירות בטבלה ולעדכן את המסמכים **באותו שלב**, כדי שהם לא יתיישנו.
 
+## P-010 – PHASE 04: Config, loading & validation
+- **Phase:** [[01_Development_Log#PHASE 04 – Configuration, loading & validation]]
+- **Prompt (summary):** ממש `config.py`, `data_loader.py`, `validation.py`. קריאה מ-file-like object, גיליון `QC_RESULTS`. בדיקה של: עמודות מדויקות, קלט לא ריק, IDs ייחודיים, תאריכים תקינים, ייחודיים ובסדר כרונולוגי, Result סופי 0–100, DEMO-P01 ו-Purity, ערכי Phase, ≥ 30 baseline ו-≥ 1 monitoring, baseline לפני monitoring. דחייה של קבצים פגומים, תאריכים כפולים, ערכים חסרים, הגדרת Spec לא תקינה וסדר עמום. בלי מיון, השלמה או מחיקה. לא לכתוב לדיסק. בדיקות עם Excel בזיכרון. בלי SPC ובלי UI.
+- **Clarification:** "Approved" לפי ההמלצות: `baseline`/`monitoring` באותיות קטנות, קבצים ב-`src/qc_oot_monitor/`, branch `phase/04-loading-validation`.
+- **Result:** ראו [[01_Development_Log#PHASE 04 – Configuration, loading & validation]].
+- **Lessons learned:** בדיקה שמכניסה כמה שגיאות יחד (T-VAL-13) מצאה המרה שקטה של pandas. בדיקה על הקובץ האמיתי מצאה שהוא נערך ידנית. שווה לבדוק גם את "הדרך המאושרת" וגם את הקובץ שבאמת קיים.
+
 ---
 
 ## תבנית לפרומפט חדש (Prompt template)
