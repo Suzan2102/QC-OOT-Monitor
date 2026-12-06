@@ -315,3 +315,11 @@ def test_gate_messages_are_plain_ascii_for_the_windows_console():
     for gate in gates:
         for c in gate.conditions:
             c.message.encode("ascii")
+
+
+def test_gate_messages_round_values_for_display_only():
+    values = [97.0 + 0.1 * i for i in range(30)]  # G4 fails; limits 98.184 … 98.716
+    gate = spc.evaluate_baseline_gate(values, ids(30))
+    message = condition(gate, "G4").message
+    assert "98.184 to 98.716" in message
+    assert "98.18400000" not in message  # no full-precision noise in the text

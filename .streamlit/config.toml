@@ -1,0 +1,22 @@
+# QC-OOT-Monitor - local-only Streamlit settings (Phase 07, D-023)
+
+[server]
+# Listen on this computer only; not reachable from the network.
+address = "localhost"
+port = 8501
+# No automatic re-run when source files change (no automatic refresh).
+fileWatcherType = "none"
+runOnSave = false
+# Upload limit in MB (the demo workbook is about 7 KB).
+maxUploadSize = 10
+enableXsrfProtection = true
+
+[browser]
+# Disable Streamlit usage telemetry.
+gatherUsageStats = false
+serverAddress = "localhost"
+
+[client]
+# Do not show Python tracebacks in the browser.
+showErrorDetails = "none"
+toolbarMode = "minimal"

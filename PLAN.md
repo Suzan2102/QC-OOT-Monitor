@@ -134,29 +134,26 @@ python -m pytest tests\test_detection.py -v
 
 ---
 
-## Phase 07 – Charts
-**Objective:** Plotly I and MR charts built from computed results (SPEC §9.2).
-- [ ] `charts.py`: I chart (baseline and monitoring, CL/UCL/LCL, LSL/USL, OOT and OOS markers) and MR chart
-- [ ] No Streamlit import in this module. Functions return `plotly.graph_objects.Figure`
-- [ ] Tests: the figures contain the expected traces and limit lines (TEST_PLAN §7)
-
-**Acceptance:** The quality gate passes.
-**Git checkpoint:** Branch `phase/07-charts`. Commit `Phase 07: Plotly charts`.
-
----
-
-## Phase 08 – Streamlit application
-**Objective:** The local app with manual upload (SPEC §9).
-- [ ] `app.py`: upload → validation messages → gate status → summary → charts → results table
-- [ ] Monitoring is blocked and explained when the gate fails
-- [ ] No hardcoded path, no automatic refresh, and the file is never saved to disk
-- [ ] Decide and document how `app.py` imports the `src` package
+## Phase 07 – Charts and Streamlit application ✅ Done (pending instructor review)
+**Objective:** Plotly I-MR charts and the local app with manual upload (SPEC §9). The former Phase 07 (charts) and Phase 08 (app) were combined, following the guide (D-023).
+- [x] `charts.py`: I chart (baseline/monitoring separation, frozen CL/UCL/LCL, LSL/USL, categories) and MR chart. No Streamlit import
+- [x] `analysis.py`: pipeline load → validate → gate → detection, no own calculations
+- [x] `app.py`: SYNTHETIC DATA ONLY banner, fixed DEMO-P01 / Purity (%), upload, **Run analysis**, stale results cleared, errors, gate, 4 counts + total, charts, deviations and results tables
+- [x] `.streamlit/config.toml`: `localhost` only, telemetry off, no file watcher / auto-refresh
+- [x] Tests: `test_charts.py`, `test_analysis.py`, `test_app.py` (AppTest). Manual browser check
 
 ```cmd
 python -m streamlit run app.py
 ```
-**Acceptance:** AC-09. The manual checks in TEST_PLAN §8 pass with both synthetic files. The quality gate passes.
-**Git checkpoint:** Branch `phase/08-streamlit-app`. Commit `Phase 08: Streamlit application`.
+Stop: **Ctrl+C** in the CMD window.
+
+**Acceptance:** AC-09. The manual checks in TEST_PLAN §8 pass. The quality gate passes.
+**Git checkpoint:** Branch `phase/07-charts-app` (created from `phase/06-detection`). Commit (by the user) `Phase 07: Plotly charts and Streamlit app`.
+
+---
+
+## Phase 08 – Reserved
+Reserved for the next phase of the guide (to be defined).
 
 ---
 

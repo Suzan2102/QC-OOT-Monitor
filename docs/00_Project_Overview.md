@@ -53,7 +53,9 @@ QC-OOT-Monitor/
 ├── CLAUDE.md             # permanent project rules
 ├── PLAN.md               # 9 development phases
 ├── SPEC.md               # functional & technical specification
-├── src/qc_oot_monitor/   # config, data_loader, validation (04), spc (05), detection (06)
+├── app.py                # Streamlit UI (07)
+├── .streamlit/          # config.toml: localhost only, no telemetry (07)
+├── src/qc_oot_monitor/   # config, data_loader, validation (04), spc (05), detection (06), charts, analysis (07)
 ├── tests/                # pytest tests
 ├── scripts/              # generate_demo_data.py (Phase 03)
 ├── docs/                 # Obsidian vault (this folder)
@@ -109,8 +111,14 @@ QC-OOT-Monitor/
 - [x] `tests/test_detection.py`: 29 בדיקות, כולל כל 8 הצירופים; סה"כ 187 עוברות ([[06_Test_Results]])
 - [ ] סקירה ואישור של המנחה
 
-- [ ] PHASE 07 – Charts
-- [ ] PHASE 08 – Streamlit app
+### PHASE 07 – Charts & Streamlit app ✅
+- [x] `charts.py`, `analysis.py`, `app.py`, `.streamlit/config.toml`
+- [x] באנר SYNTHETIC DATA ONLY, העלאה ידנית + Run analysis, ניקוי תוצאות ישנות, 4 ספירות + סה"כ, שני גרפים, טבלאות
+- [x] localhost בלבד, בלי telemetry ובלי ריענון אוטומטי
+- [x] 211 בדיקות עוברות; בדיקה ידנית בדפדפן ([[06_Test_Results]])
+- [ ] סקירה ואישור של המנחה
+
+- [ ] PHASE 08 – שמור לשלב הבא במדריך
 - [ ] PHASE 09 – E2E testing, final docs & review
 
 ## ניווט

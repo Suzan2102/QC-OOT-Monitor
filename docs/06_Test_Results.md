@@ -11,7 +11,7 @@ updated: 2026-12-05
 חזרה ל-[[00_Project_Overview]] · שיטות: [[07_Statistical_Methods]] · יומן: [[01_Development_Log]].
 
 > [!info] מצב נוכחי
-> הורצו smoke tests של הסביבה, בדיקות של ה-generator (PHASE 03) בדיקות של `config`, `data_loader` ו-`validation` (PHASE 04), בדיקות של `spc.py` (PHASE 05) ובדיקות של `detection.py` (PHASE 06).
+> הורצו smoke tests של הסביבה, בדיקות של ה-generator (PHASE 03) בדיקות של `config`, `data_loader` ו-`validation` (PHASE 04), בדיקות של `spc.py` (PHASE 05) ובדיקות של `detection.py` (PHASE 06), ובדיקות של הגרפים, ה-pipeline והאפליקציה (PHASE 07).
 
 ## בדיקות סביבה (Environment checks)
 
@@ -36,6 +36,8 @@ updated: 2026-12-05
 | 2026-12-06 | 06 (first run) | `python -m pytest tests/test_detection.py -q` | 27 | 2 | ❌ (1) ציפייה שגויה בבדיקה: 97.5 בתוך הגבולות (97.468) ולכן NORMAL; (2) pandas שמר את ה-category כטקסט, וההשוואה `is Category.OOT` נכשלה |
 | 2026-12-06 | 06 (after fix) | `python -m pytest tests/test_detection.py -q` | 29 | 0 | 0.69s |
 | 2026-12-06 | 06 (final) | `python -m pytest -q` | 187 | 0 | + 29 detection |
+| 2026-12-06 | 07 | `python -m pytest tests/test_analysis.py tests/test_charts.py tests/test_app.py -q` | 23 | 0 | עבר בהרצה הראשונה |
+| 2026-12-06 | 07 (final) | `python -m pytest -q` | 211 | 0 | + 7 analysis + 10 charts + 6 app + 1 statistics |
 
 ## Lint & format (Ruff)
 
@@ -58,6 +60,8 @@ updated: 2026-12-05
 | 2026-12-06 | 06 (first run) | `python -m ruff check .` | ❌ 1× E501 ב-`detection.py` |
 | 2026-12-06 | 06 (after fix) | `python -m ruff check .` | `All checks passed!` |
 | 2026-12-06 | 06 (after fix) | `python -m ruff format --check .` | `30 files already formatted` |
+| 2026-12-06 | 07 | `python -m ruff check .` | ❌ במהלך העבודה: E501 (×2), B905 (×1). אחרי תיקון: `All checks passed!` |
+| 2026-12-06 | 07 | `python -m ruff format --check .` | `36 files already formatted` |
 
 ## PHASE 03 – generator execution (actual)
 
@@ -101,6 +105,18 @@ Validation 0 · gate passed · 20 monitoring rows: **12 NORMAL, 7 OOT, 1 OOT_AND
 - שורה 16: `Result 98.690 is within I limits 97.120-98.912. MR 1.350 is above UCL_MR 1.101 by 0.249. Within specification 96-100 %.`
 - שורה 12: `Result 95.200 is below LCL_I 97.120 by 1.920. MR 2.870 is above UCL_MR 1.101 by 1.769. Result is below LSL 96 % by 0.800 (OOS).`
 - הדגלים זהים ל-manifest לפי המיפוי של D-022.
+
+## PHASE 07 – app checks (actual)
+| Check | Result |
+|---|---|
+| `curl http://localhost:8501/_stcore/health` | `ok` |
+| `netstat -ano` | `TCP 127.0.0.1:8501 LISTENING`, מקומי בלבד |
+| דפדפן: מסך פתיחה | באנר, מוצר קבוע, Run analysis לא פעיל |
+| דפדפן: קובץ תקין | 12 NORMAL · 7 OOT · 0 OOS · 1 OOT_AND_OOS · 20 TOTAL; גבולות 97.120 / 98.016 / 98.912; UCL_MR 1.101 |
+| דפדפן: קובץ לא תקין | V07 שורה 2, V08 שורה 5, V09 שורה 40; אין גרפים |
+| דפדפן: gate נכשל | Monitoring blocked (G2, G4, G5), `DEMO-P01-S010` |
+| דפדפן: הסרת קובץ | התוצאות נמחקו |
+| עצירה | התהליך נעצר; פורט 8501 סגור |
 
 ## Documentation checks (PHASE 02)
 

@@ -98,9 +98,11 @@ QC-OOT-Monitor/
 ├── CLAUDE.md             # permanent project rules
 ├── PLAN.md               # 9 development phases
 ├── SPEC.md               # functional and technical specification
-├── src/qc_oot_monitor/   # application package (logic not implemented yet)
+├── app.py                # Streamlit app (UI only)
+├── .streamlit/config.toml # local-only binding, no telemetry, no auto-refresh
+├── src/qc_oot_monitor/   # config, data_loader, validation, spc, detection, charts, analysis
 ├── tests/                # pytest tests
-├── scripts/              # helper scripts (e.g. synthetic data generator, planned)
+├── scripts/              # generate_demo_data.py (synthetic data generator)
 ├── docs/                 # Obsidian vault: documentation (Hebrew), incl. TEST_PLAN.md
 ├── pyproject.toml        # pytest and Ruff settings
 ├── requirements.in       # runtime dependencies
@@ -167,7 +169,20 @@ python -m pip list
 deactivate
 ```
 
-> Instructions for running the app will be added once the application code exists.
+### 6. Run the app
+
+```cmd
+cd /d "%USERPROFILE%\QC-OOT-Monitor"
+.venv\Scripts\activate.bat
+python -m streamlit run app.py
+```
+
+- The browser opens `http://localhost:8501`. The app listens on **this computer only**
+  (`.streamlit/config.toml`: `server.address = "localhost"`), and usage telemetry is off.
+- Click **Upload**, choose the synthetic workbook from any local folder (for example
+  `%USERPROFILE%\QC_DATA\DEMO-P01\Purity.xlsx`), then press **Run analysis**.
+- The file is read in memory and never saved. Nothing refreshes automatically.
+- **Stop the app:** press **Ctrl+C** in the CMD window (close the browser tab as well).
 
 ---
 

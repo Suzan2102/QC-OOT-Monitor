@@ -217,27 +217,47 @@ It applies to **monitoring rows only**, in file order, with the frozen limits.
 - Manifest mapping: the Phase 03 manifest's `Expected_OOT` column is the **I-chart signal**.
   Compare `Expected_OOT` ↔ `i_signal`, `Expected_MR_signal` ↔ `mr_signal`, `Expected_OOS` ↔ `oos`.
 
-## 9. Application (local Streamlit)
+## 9. Application (local Streamlit, Phase 07)
 
-### 9.1 Running
+### 9.1 Running and stopping
 ```cmd
 .venv\Scripts\activate.bat
 python -m streamlit run app.py
 ```
-The app runs locally at `http://localhost:8501`.
+The app runs at `http://localhost:8501`. Stop it with **Ctrl+C** in the CMD window.
+
+`.streamlit/config.toml` (tracked in Git):
+
+| Setting | Value | Why |
+|---|---|---|
+| `server.address` | `"localhost"` | Local-only binding; not reachable from the network |
+| `browser.gatherUsageStats` | `false` | Usage telemetry disabled |
+| `server.fileWatcherType` / `server.runOnSave` | `"none"` / `false` | No automatic re-run or refresh |
+| `server.maxUploadSize` | `10` (MB) | The demo workbook is about 7 KB |
+| `client.showErrorDetails` | `"none"` | No Python tracebacks in the browser |
 
 ### 9.2 Screens and behaviour
-1. **Upload**: `st.file_uploader`, `.xlsx` only. Processing starts only after the user uploads a file.
-   There is no automatic refresh and no file watching.
-2. **Validation**: a success message, or the list of validation errors (§5.3). If validation fails, processing stops.
-3. **Baseline gate**: a status for each condition G1–G5 (pass/fail) and the Sample_IDs involved.
-   If the gate fails, a clear "Monitoring blocked" explanation is shown, and only the baseline
-   charts are displayed.
-4. **Summary**: product, test, n baseline / n monitoring, $\bar{x}$, $\overline{MR}$, I and MR limits, LSL/USL.
-5. **I chart (Plotly)**: baseline and monitoring points drawn differently, CL/UCL/LCL and LSL/USL
-   lines, with OOT and OOS points highlighted differently.
-6. **MR chart (Plotly)**: MR values with $CL_{MR}$ and $UCL_{MR}$.
-7. **Results table**: Sample_ID, Date, Result, MR, `i_signal`, `mr_signal`, `oot`, `oos`, category, explanation.
+1. **Banner** (always shown): `SYNTHETIC DATA ONLY`, plus fixed `DEMO-P01`, Purity (%), spec 96–100 %.
+2. **Upload**: `st.file_uploader`, `.xlsx` only, from any local folder. The bytes are read in
+   memory (`getvalue()`) and never written to disk.
+3. **Run analysis** button: the analysis starts **only** when it is pressed (disabled without a file).
+4. **Stale results are cleared** when the file is changed or removed (callback plus a SHA-256
+   check of the bytes), and every run replaces the previous result, including a failed one.
+5. **Validation / load errors**: the full list with rule codes and Excel row numbers; no charts.
+6. **Baseline gate**: G1–G5 table with status, explanation and Sample_IDs. If it fails:
+   "Monitoring blocked", and only baseline charts (spec lines, no control limits).
+7. **Frozen limits**: CL, LCL_I, UCL_I, MR-bar, UCL_MR, n baseline (3 decimals).
+8. **Status counts**: NORMAL, OOT, OOS, OOT_AND_OOS (mutually exclusive) and TOTAL monitoring,
+   each with a coloured text label.
+9. **I chart (Plotly)**: baseline vs monitoring separated by a dotted line; frozen CL/UCL/LCL;
+   LSL/USL (**I chart only**); monitoring points by category.
+10. **MR chart (Plotly)**: MRs (first baseline MR undefined), CL_MR, UCL_MR, LCL_MR = 0; no spec lines.
+11. **Deviations table** (non-NORMAL rows with the reason) and **all monitoring results** table.
+
+Colours: **green** NORMAL, **amber** OOT, **red** OOS and OOT_AND_OOS. Every category also has
+a text label and a distinct marker symbol, so the meaning never depends on colour alone.
+Tooltips show Sample_ID, date, result, MR, status and the explanation (one sentence per line).
+Values are rounded to 3 decimals for display only.
 
 ## 10. Architecture
 
@@ -259,10 +279,11 @@ config.py  ◄── constants used by all modules
 | `src/qc_oot_monitor/spc.py` | Moving ranges, frozen I-MR limits, baseline acceptance gate (§6–7) | No |
 | `src/qc_oot_monitor/detection.py` | Monitoring flags `i_signal`, `mr_signal`, `oot`, `oos`, category and explanation (§8) | No |
 | `src/qc_oot_monitor/charts.py` | Build the Plotly I and MR figures from computed results | No |
-| `app.py` (project root) | Streamlit layout: upload, messages, tables, and display of the figures | Yes |
+| `src/qc_oot_monitor/analysis.py` | Run the pipeline in order (load → validate → gate → detection) and stop at the first failing stage. No calculations of its own | No |
+| `app.py` (project root) | Streamlit layout: banner, upload, Run analysis, messages, counts, tables, figures | Yes |
 | `scripts/generate_demo_data.py` | Synthetic Excel and manifest generator with the required `--output` | No |
 
-The way `app.py` imports the `src` package is decided in Phase 08.
+`app.py` adds `./src` to `sys.path` at start-up, so the package is used without installing it (D-023).
 
 ## 11. Acceptance criteria (MVP)
 | ID | Criterion |

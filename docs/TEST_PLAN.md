@@ -129,26 +129,40 @@ updated: 2026-12-05
 | T-DET-13 | `detect_monitoring`: רק שורות monitoring, MR ראשון מה-baseline, הקלט לא משתנה | מתקיים | AC-06 | ✅ |
 | T-DET-14 | נתוני ה-demo (בזיכרון) מול ה-manifest | `i_signal`↔`Expected_OOT`, `mr_signal`↔`Expected_MR_signal`, `oos`↔`Expected_OOS`; אין `OOS` בלבד | AC-08 | ✅ |
 
-## 7. Charts (PHASE 07)
+## 7. Charts, pipeline and app (PHASE 07) – מומש
+הקבצים: `tests/test_charts.py` (10), `tests/test_analysis.py` (7), `tests/test_app.py` (6).
 
-| ID | Test | Expected |
-|---|---|---|
-| T-CHT-01 | I chart | יש traces נפרדים ל-baseline ול-monitoring, וקווי CL/UCL/LCL/LSL/USL |
-| T-CHT-02 | סימון OOT/OOS | הנקודות המסומנות תואמות לדגלים |
-| T-CHT-03 | MR chart | יש קווי $CL_{MR}$ ו-$UCL_{MR}$ |
-| T-CHT-04 | אין import של Streamlit ב-`charts.py` | מתקיים |
-
-## 8. Manual app checks (PHASE 08)
-
-| ID | Step | Expected | AC |
+| ID | Test | Expected | Status |
 |---|---|---|---|
-| M-01 | `python -m streamlit run app.py` | האפליקציה נפתחת ב-`localhost:8501` | AC-09 |
-| M-02 | פתיחת האפליקציה בלי קובץ | אין עיבוד ואין שגיאה. מוצגת הנחיה להעלות קובץ | AC-09 |
-| M-03 | העלאת `Purity.xlsx` | ה-validation וה-gate עוברים, מוצגים גרפים, והדגלים בטבלה זהים ל-`Purity_manifest.md` | AC-08 |
-| M-04 | העלאת עותק **ידני** של ה-workbook שבו נקודת baseline אחת שונתה לערך מחוץ לגבולות (בתיקייה חיצונית) | מוצג "Monitoring blocked" עם התנאים שנכשלו ו-Sample_IDs | AC-05 |
-| M-05 | העלאת קובץ שגוי (עמודה חסרה) | רשימת שגיאות ואין גרפים | AC-03 |
-| M-06 | המתנה בלי פעולה | אין refresh אוטומטי | AC-09 |
-| M-07 | `git status` אחרי העבודה | אין קובצי Excel ב-repo | AC-01 |
+| T-CHT-01 | I chart | traces נפרדים ל-baseline (1–30) ול-monitoring (31–50); קווי CL/UCL/LCL/LSL/USL מהגבולות הקפואים | ✅ |
+| T-CHT-02 | צבעים לפי קטגוריה | ירוק NORMAL, ענבר OOT, אדום OOS/OOT_AND_OOS; סמל שונה; תווית טקסט | ✅ |
+| T-CHT-03 | MR chart | CL_MR, UCL_MR, LCL_MR = 0; **אין** LSL/USL; MR מתחיל בתצפית 2 | ✅ |
+| T-CHT-04 | אין import של Streamlit ב-`charts.py` | מתקיים | ✅ |
+| T-CHT-05 | ערכי ה-MR בגרף = ה-MR של detection (אין חישוב כפול) | זהים | ✅ |
+| T-CHT-06 | Tooltip | Sample_ID, סטטוס, הסבר (משפט בכל שורה) | ✅ |
+| T-CHT-07 | Gate נכשל | baseline + LSL/USL בלבד; הכותרת אומרת "gate failed" | ✅ |
+| T-APP-01 | `run_analysis` על נתוני ה-demo | COMPLETE; 12/7/0/1, TOTAL 20; 8 חריגות | ✅ |
+| T-APP-02 | קובץ לא xlsx / ריק / פגום | LOAD_FAILED | ✅ |
+| T-APP-03 | תוכן לא תקין | VALIDATION_FAILED עם כל השגיאות | ✅ |
+| T-APP-04 | Gate נכשל | GATE_FAILED; אין flags | ✅ |
+| T-APP-05 | AppTest: באנר, מוצר קבוע, כפתור לא פעיל בלי קובץ, אין גרפים | מתקיים | ✅ |
+| T-APP-06 | AppTest: תוצאה ישנה נמחקת כשאין קובץ | מתקיים | ✅ |
+| T-APP-07 | `config.toml`: localhost, בלי telemetry, בלי file watcher | מתקיים | ✅ |
+| T-APP-08 | `app.py` בלי נתיב נתונים, בלי כתיבה לדיסק, בלי רשת | מתקיים | ✅ |
+
+## 8. Manual app checks (PHASE 07) – בוצעו בדפדפן (2026-12-06)
+הבדיקה בוצעה עם עותקים זמניים ב-scratchpad: `Purity.xlsx` (נוצר ע"י ה-generator), עותק לא תקין ועותק שנכשל ב-gate. העותקים נמחקו בסוף.
+
+| ID | Step | Expected | AC | Result |
+|---|---|---|---|---|
+| M-01 | `python -m streamlit run app.py` | נפתח ב-`localhost:8501`; מאזין ל-`127.0.0.1` בלבד | AC-09 | ✅ health `ok`, `127.0.0.1:8501 LISTENING` |
+| M-02 | פתיחה בלי קובץ | באנר, הנחיה, כפתור לא פעיל, אין עיבוד | AC-09 | ✅ |
+| M-03 | העלאת `Purity.xlsx` → Run analysis | gate עובר; 12/7/0/1; גרפים; טבלאות תואמות ל-manifest (D-022) | AC-08 | ✅ |
+| M-04 | עותק עם נקודת baseline 95.5 (שורה 11) | "Monitoring blocked" (G2, G4, G5) ו-`DEMO-P01-S010`; baseline בלבד | AC-05 | ✅ |
+| M-05 | עותק לא תקין (`n/a`, `DEMO-P02`, `Monitoring`) | 3 שגיאות עם שורות; אין גרפים | AC-03 | ✅ |
+| M-06 | העלאת קובץ בלי ללחוץ | אין ניתוח עד הלחיצה; אין refresh אוטומטי | AC-09 | ✅ |
+| M-07 | הסרת/החלפת קובץ | התוצאות הקודמות נמחקות מיד | AC-09 | ✅ |
+| M-08 | `git status` | אין קובצי Excel ב-repo | AC-01 | ✅ |
 
 ## 9. End-to-end (PHASE 09)
 
@@ -164,11 +178,11 @@ updated: 2026-12-05
 |---|---|---|
 | AC-01 | T-GEN-01…08, M-07 | ✅ T-GEN (Phase 03) · 🔲 M-07 |
 | AC-02 | T-GEN-09 | ✅ (Phase 03) |
-| AC-03 | T-VAL-01…16, T-LOAD-01…05, M-05 | ✅ unit tests (M-05 in Phase 08) |
+| AC-03 | T-VAL-01…16, T-LOAD-01…05, T-APP-02/03, M-05 | ✅ |
 | AC-04 | T-SPC-01…03, 05…08, 10 | ✅ |
-| AC-05 | T-GATE-01…08, 10, 11, T-SPC-09, T-DET-07, M-04 | ✅ T-GATE, T-DET-07 · 🔲 M-04 |
+| AC-05 | T-GATE-01…08, 10, 11, T-SPC-09, T-DET-07, M-04 | ✅ |
 | AC-06 | T-GATE-09 | ✅ |
 | AC-07 | T-SPC-04 | ✅ |
-| AC-08 | T-DET-01…14, M-03 | ✅ unit tests · 🔲 M-03 |
-| AC-09 | M-01, M-02, M-06 | 🔲 |
+| AC-08 | T-DET-01…14, M-03 | ✅ |
+| AC-09 | T-LOAD-02/05, T-CFG-01, T-APP-05…08, M-01, M-02, M-06, M-07 | ✅ |
 | AC-10 | Quality gate | 🔲 |

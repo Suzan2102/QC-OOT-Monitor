@@ -328,6 +328,53 @@ python -m ruff format --check .
 - **שורה 17:** MR 1.12 מול UCL_MR 1.1006, מרווח קטן (ידוע משלב 03). עכשיו זה משנה את הקטגוריה ל-OOT.
 - **`.gitignore`:** יש בו שורה `git status` שלא נשמרה ב-commit. כדאי למחוק אותה ידנית.
 
+## PHASE 07 – Charts & Streamlit app
+- **Date:** 2026-12-06
+- **Purpose:** להציג את התוצאות: אפליקציית Streamlit מקומית עם העלאה ידנית, שני גרפי I-MR ב-Plotly, ספירות וטבלאות. בלי חישובים חדשים.
+- **Status:** ✅ Done (מחכה לסקירה של המנחה)
+- **Git:** branch חדש `phase/07-charts-app` נוצר מ-`phase/06-detection` (commit `b857c01` של המשתמשת). לא בוצע commit, push או merge.
+
+### Files
+| File | Change |
+|---|---|
+| `app.py` | **חדש**: ממשק Streamlit בלבד |
+| `.streamlit/config.toml` | **חדש**: `localhost`, `gatherUsageStats=false`, `fileWatcherType="none"`, `runOnSave=false`, `maxUploadSize=10`, `showErrorDetails="none"` |
+| `src/qc_oot_monitor/charts.py` | **חדש**: `build_i_chart`, `build_mr_chart` |
+| `src/qc_oot_monitor/analysis.py` | **חדש**: `run_analysis`, `AnalysisResult`, `Stage` |
+| `src/qc_oot_monitor/spc.py` | הודעות ה-gate מציגות ערכים מעוגלים ל-3 ספרות (תצוגה בלבד) |
+| `tests/test_charts.py` (10), `test_analysis.py` (7), `test_app.py` (6) | **חדש** |
+| `tests/test_statistics.py` | בדיקה אחת חדשה (עיגול בהודעות) |
+| `README.md`, `SPEC.md` (§9, §10), `PLAN.md` (07 אוחד, 08 שמור), `docs/TEST_PLAN.md` (§7–8) | עודכנו |
+
+### Commands (Windows CMD)
+```cmd
+git switch -c phase/07-charts-app
+python -m pytest -v
+python -m ruff check .
+python -m ruff format --check .
+python -m streamlit run app.py
+```
+
+### Verification (actual)
+- **Tests:** `211 passed`. **Ruff:** `All checks passed!`, `36 files already formatted`.
+- **שרת:** `/_stcore/health` → `ok`; `netstat`: `TCP 127.0.0.1:8501 LISTENING` (רק המחשב המקומי).
+- **בדיקה בדפדפן** (עותקים זמניים ב-scratchpad, נמחקו בסוף):
+  - מסך פתיחה: באנר, DEMO-P01 / Purity (%), כפתור לא פעיל.
+  - קובץ תקין: לא נותח עד הלחיצה. אחרי Run analysis: gate עבר, גבולות 98.016 / 97.120 / 98.912 / 0.337 / 1.101, ספירות 12 / 7 / 0 / 1 / 20, שני גרפים וטבלאות.
+  - קובץ לא תקין: 3 שגיאות (V07, V08, V09) עם שורות, בלי גרפים.
+  - קובץ שנכשל ב-gate: "Monitoring blocked" (G2, G4, G5), `DEMO-P01-S010`, baseline בלבד.
+  - הסרת/החלפת קובץ: התוצאות הקודמות נמחקו מיד.
+- **שני שיפורים שנמצאו בבדיקה בדפדפן ותוקנו:** (1) ההסבר ב-tooltip היה שורה ארוכה אחת שיצאה מהמסך → משפט בכל שורה; (2) הודעות ה-gate הציגו מספרים בדיוק מלא (`96.6299287356322`) → 3 ספרות.
+
+### Decisions
+[[03_Decision_Log#D-023 – אפליקציה, גרפים והגדרות מקומיות (PHASE 07)]]
+
+### Unresolved issues
+- **צבע ב-MR chart:** הנקודות נצבעות לפי הקטגוריה של השורה. לכן נקודה שהיא OOT בגלל I בלבד (שורה 8, MR 0.96) מופיעה בכתום בגרף ה-MR, למרות שה-MR שלה מתחת לגבול. ה-tooltip מסביר את הסיבה.
+- **העלאה מ-`QC_DATA` בבדיקה האוטומטית:** כלי הדפדפן לא מורשה לקרוא מהתיקייה הזו, ולכן הבדיקה נעשתה עם עותק זהה שה-generator יצר. כדאי שתבדקי פעם אחת ידנית עם הקובץ המקורי.
+- **תוויות "OOT" על הגרף** יכולות לחפוף כשנקודות קרובות.
+- **אישור המנחה:** `oot = i_signal OR mr_signal` (D-022), ואיחוד שלבים 07–08.
+
 ---
 
 ## תבנית לשלב חדש (Phase template)

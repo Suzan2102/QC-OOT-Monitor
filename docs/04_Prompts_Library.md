@@ -89,6 +89,13 @@ updated: 2026-12-05
 - **Result:** ראו [[01_Development_Log#PHASE 06 – Independent OOT and OOS detection]].
 - **Lessons learned:** כשהגדרת שלב סותרת את ה-SPEC, כדאי להציג את **ההשפעה על הנתונים בפועל** (אילו שורות ישנו סיווג) לפני ההחלטה.
 
+## P-013 – PHASE 07: Charts & Streamlit app
+- **Phase:** [[01_Development_Log#PHASE 07 – Charts & Streamlit app]]
+- **Prompt (summary):** ממש `app.py` ו-`charts.py`. באנר קבוע SYNTHETIC DATA ONLY, DEMO-P01 / Purity (%) קבועים. `st.file_uploader` ל-xlsx מכל תיקייה וכפתור Run Analysis. קריאה בזיכרון, בלי שמירה. שגיאות validation וניקוי תוצאות ישנות. 4 ספירות + סה"כ, שני גרפי I-MR עם גבולות קפואים והפרדה, Spec רק בגרף I, tooltips, טבלאות תוצאות וחריגות. צבעים ירוק/ענבר/אדום עם תוויות. שימוש חוזר במודולים. `config.toml` מקומי בלי telemetry. בלי APIs, DB, deployment או ריענון. להסביר הפעלה ועצירה.
+- **Clarification:** "Approved": איחוד 07+08, `sys.path` ל-`src`, `analysis.py`, branch מ-`phase/06-detection`.
+- **Result:** ראו [[01_Development_Log#PHASE 07 – Charts & Streamlit app]].
+- **Lessons learned:** בדיקה בדפדפן מצאה שני דברים שהבדיקות האוטומטיות לא מצאו (tooltip ארוך, מספרים ארוכים בהודעות). בממשק כדאי תמיד להסתכל בעיניים.
+
 ---
 
 ## תבנית לפרומפט חדש (Prompt template)

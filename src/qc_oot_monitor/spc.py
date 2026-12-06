@@ -130,6 +130,11 @@ def monitoring_moving_ranges(
 
 
 # --- Policy: the baseline acceptance gate ------------------------------------------------
+def _show(value: float) -> str:
+    """Round for display in messages only (calculations keep full precision)."""
+    return f"{value:.{config.DISPLAY_DECIMALS}f}"
+
+
 def _ids_where(mask: np.ndarray, sample_ids: Sequence[str]) -> tuple[str, ...]:
     return tuple(str(sample_ids[i]) for i in np.flatnonzero(mask))
 
@@ -216,7 +221,7 @@ def evaluate_baseline_gate(
         if limits.mr_bar > 0:
             conditions.append(
                 GateCondition(
-                    "G3", "Positive variation", Status.PASS, f"MR-bar = {limits.mr_bar!r}."
+                    "G3", "Positive variation", Status.PASS, f"MR-bar = {_show(limits.mr_bar)}."
                 )
             )
         else:
@@ -246,7 +251,7 @@ def evaluate_baseline_gate(
                 "I chart in control",
                 Status.FAIL,
                 f"{int(out_i.sum())} baseline point(s) outside the I limits "
-                f"{limits.i_lcl!r} to {limits.i_ucl!r}.",
+                f"{_show(limits.i_lcl)} to {_show(limits.i_ucl)}.",
                 _ids_where(out_i, ids),
             )
         )
@@ -264,7 +269,8 @@ def evaluate_baseline_gate(
                 "G5",
                 "MR chart in control",
                 Status.FAIL,
-                f"{int(high_mr.sum())} baseline moving range(s) above UCL_MR {limits.mr_ucl!r} "
+                f"{int(high_mr.sum())} baseline moving range(s) above "
+                f"UCL_MR {_show(limits.mr_ucl)} "
                 "(the listed sample is the second point of each jump).",
                 _ids_where(high_mr, ids),
             )
