@@ -53,7 +53,7 @@ QC-OOT-Monitor/
 ├── CLAUDE.md             # permanent project rules
 ├── PLAN.md               # 9 development phases
 ├── SPEC.md               # functional & technical specification
-├── src/qc_oot_monitor/   # config, data_loader, validation (04), spc (05)
+├── src/qc_oot_monitor/   # config, data_loader, validation (04), spc (05), detection (06)
 ├── tests/                # pytest tests
 ├── scripts/              # generate_demo_data.py (Phase 03)
 ├── docs/                 # Obsidian vault (this folder)
@@ -103,7 +103,12 @@ QC-OOT-Monitor/
 - [x] `tests/test_statistics.py`: 38 בדיקות עם ערכים שחושבו ביד; סה"כ 158 עוברות ([[06_Test_Results]])
 - [ ] סקירה ואישור של המנחה
 
-- [ ] PHASE 06 – Independent OOT/OOS detection
+### PHASE 06 – Independent OOT/OOS detection ✅
+- [x] `detection.py`: `i_signal`, `mr_signal`, `oot`, `oos`, category והסבר לכל שורת monitoring
+- [x] חריגת MR היא OOT (D-022); אי-שוויון חזק; דיוק מלא בלי epsilon
+- [x] `tests/test_detection.py`: 29 בדיקות, כולל כל 8 הצירופים; סה"כ 187 עוברות ([[06_Test_Results]])
+- [ ] סקירה ואישור של המנחה
+
 - [ ] PHASE 07 – Charts
 - [ ] PHASE 08 – Streamlit app
 - [ ] PHASE 09 – E2E testing, final docs & review

@@ -289,6 +289,45 @@ python -m ruff format --check .
 - **אישור המנחה:** חריגת MR ב-monitoring היא להצגה בלבד (נשאר פתוח משלב 03).
 - **הודעות ה-gate מציגות ערכים בדיוק מלא** (למשל `MR-bar = 0.33689655172413635`). העיגול לתצוגה ייעשה ב-UI (שלב 08).
 
+## PHASE 06 – Independent OOT and OOS detection
+- **Date:** 2026-12-06
+- **Purpose:** לסמן כל שורת monitoring בדגלים עצמאיים (`i_signal`, `mr_signal`, `oot`, `oos`), בקטגוריה ובהסבר. אין גרפים ואין UI בשלב הזה.
+- **Status:** ✅ Done (מחכה לסקירה של המנחה)
+- **Git:** branch חדש `phase/06-detection` נוצר מ-`phase/05-spc-gate` (שבו ה-commit `c25e372` של המשתמשת). לא בוצע commit, push או merge. השינוי הפתוח ב-`.gitignore` (שורה `git status`) **לא נגעתי בו**.
+
+### Files
+| File | Change |
+|---|---|
+| `src/qc_oot_monitor/detection.py` | **חדש**: `Category`, `PointFlags`, `MonitoringBlockedError`, `classify_point`, `category_for`, `detect_monitoring` |
+| `tests/test_detection.py` | **חדש**: 29 בדיקות |
+| `SPEC.md` | §8 נכתב מחדש (D-022, דיוק מספרי, מיפוי ל-manifest), §9.2, §10, AC-08, §12.2 נסגר |
+| `README.md` | הגדרת OOT כוללת חריגת MR |
+| `PLAN.md`, `docs/TEST_PLAN.md` | שלב 06 ✅; T-DET-01…14; traceability AC-05, AC-08 |
+| `docs/00`–`04`, `06`, `07` | עודכנו |
+
+### Commands (Windows CMD)
+```cmd
+git switch -c phase/06-detection
+python -m pytest tests\test_detection.py -v
+python -m pytest -v
+python -m ruff check .
+python -m ruff format --check .
+```
+
+### Verification (actual)
+- **הרצה ראשונה:** 27 עברו, 2 נכשלו. (1) ציפייה שגויה שלי בבדיקה; (2) pandas שומר את ה-category כטקסט. התיקון: ה-category נשמר במפורש כטקסט (`.value`), וההשוואות ב-`==`.
+- **Ruff:** E501 אחד, תוקן.
+- **סופי:** `187 passed`, `All checks passed!`, `30 files already formatted`.
+- **הקובץ החיצוני:** 12 NORMAL, 7 OOT, 1 OOT_AND_OOS. הדגלים זהים ל-manifest. ראו [[06_Test_Results]].
+
+### Decisions
+[[03_Decision_Log#D-022 – חריגת MR היא OOT; מימוש detection (PHASE 06)]]
+
+### Unresolved issues
+- **אישור המנחה:** ההגדרה `oot = i_signal OR mr_signal`. היא הופכת 4 שורות "חזרה לרמה" (5, 9, 13, 17) ל-OOT, כי קפיצה אחת יוצרת שתי חריגות MR.
+- **שורה 17:** MR 1.12 מול UCL_MR 1.1006, מרווח קטן (ידוע משלב 03). עכשיו זה משנה את הקטגוריה ל-OOT.
+- **`.gitignore`:** יש בו שורה `git status` שלא נשמרה ב-commit. כדאי למחוק אותה ידנית.
+
 ---
 
 ## תבנית לשלב חדש (Phase template)

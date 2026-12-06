@@ -11,7 +11,7 @@ updated: 2026-12-05
 חזרה ל-[[00_Project_Overview]] · שיטות: [[07_Statistical_Methods]] · יומן: [[01_Development_Log]].
 
 > [!info] מצב נוכחי
-> הורצו smoke tests של הסביבה, בדיקות של ה-generator (PHASE 03) בדיקות של `config`, `data_loader` ו-`validation` (PHASE 04), ובדיקות של `spc.py` (PHASE 05). עדיין אין `detection.py`.
+> הורצו smoke tests של הסביבה, בדיקות של ה-generator (PHASE 03) בדיקות של `config`, `data_loader` ו-`validation` (PHASE 04), בדיקות של `spc.py` (PHASE 05) ובדיקות של `detection.py` (PHASE 06).
 
 ## בדיקות סביבה (Environment checks)
 
@@ -33,6 +33,9 @@ updated: 2026-12-05
 | 2026-12-06 | 04 (after fix) | `python -m pytest -q` | 119 | 0 | 6 env + 29 generator + 18 config + 20 loader + 46 validation |
 | 2026-12-06 | 05 | `python -m pytest tests/test_statistics.py -q` | 37 | 0 | עבר בהרצה הראשונה. 0.90s |
 | 2026-12-06 | 05 (final) | `python -m pytest -q` | 158 | 0 | 6 env + 29 generator + 18 config + 20 loader + 47 validation + 38 statistics |
+| 2026-12-06 | 06 (first run) | `python -m pytest tests/test_detection.py -q` | 27 | 2 | ❌ (1) ציפייה שגויה בבדיקה: 97.5 בתוך הגבולות (97.468) ולכן NORMAL; (2) pandas שמר את ה-category כטקסט, וההשוואה `is Category.OOT` נכשלה |
+| 2026-12-06 | 06 (after fix) | `python -m pytest tests/test_detection.py -q` | 29 | 0 | 0.69s |
+| 2026-12-06 | 06 (final) | `python -m pytest -q` | 187 | 0 | + 29 detection |
 
 ## Lint & format (Ruff)
 
@@ -52,6 +55,9 @@ updated: 2026-12-05
 | 2026-12-06 | 04 (after fix) | `python -m ruff format --check .` | `26 files already formatted` |
 | 2026-12-06 | 05 | `python -m ruff check .` | `All checks passed!` |
 | 2026-12-06 | 05 | `python -m ruff format --check .` | `28 files already formatted` |
+| 2026-12-06 | 06 (first run) | `python -m ruff check .` | ❌ 1× E501 ב-`detection.py` |
+| 2026-12-06 | 06 (after fix) | `python -m ruff check .` | `All checks passed!` |
+| 2026-12-06 | 06 (after fix) | `python -m ruff format --check .` | `30 files already formatted` |
 
 ## PHASE 03 – generator execution (actual)
 
@@ -80,6 +86,21 @@ updated: 2026-12-05
 | Limits | `mean=98.0160 MRbar=0.3369 LCL_I=97.1199 UCL_I=98.9121 UCL_MR=1.1006`, זהה ל-manifest |
 | Monitoring MR > UCL_MR | שורות 4, 5, 9, 12, 13, 16, 17 (MR16 = 1.35), זהה ל-manifest |
 | הדפסה ראשונה | ❌ `UnicodeEncodeError` (E-006). אחרי התיקון ✅ |
+
+## PHASE 06 – detection on the external workbook (actual)
+Validation 0 · gate passed · 20 monitoring rows: **12 NORMAL, 7 OOT, 1 OOT_AND_OOS**, ואין OOS בלבד.
+
+| Rows | i_signal | mr_signal | oos | Category |
+|---|---|---|---|---|
+| 4 | ✓ | ✓ | ✗ | OOT |
+| 8 | ✓ | ✗ | ✗ | OOT |
+| 5, 9, 13, 16, 17 | ✗ | ✓ | ✗ | OOT |
+| 12 | ✓ | ✓ | ✓ | OOT_AND_OOS |
+| 1–3, 6–7, 10–11, 14–15, 18–20 | ✗ | ✗ | ✗ | NORMAL |
+
+- שורה 16: `Result 98.690 is within I limits 97.120-98.912. MR 1.350 is above UCL_MR 1.101 by 0.249. Within specification 96-100 %.`
+- שורה 12: `Result 95.200 is below LCL_I 97.120 by 1.920. MR 2.870 is above UCL_MR 1.101 by 1.769. Result is below LSL 96 % by 0.800 (OOS).`
+- הדגלים זהים ל-manifest לפי המיפוי של D-022.
 
 ## Documentation checks (PHASE 02)
 

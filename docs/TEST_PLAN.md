@@ -109,18 +109,25 @@ updated: 2026-12-05
 | T-GATE-10 | 0 או 1 ערכים | G1 ו-G3 נכשלים, G4 "NOT_EVALUATED" | AC-05 | ✅ |
 | T-GATE-11 | הודעות | ASCII בלבד (מודפסות ב-CMD) | AC-05 | ✅ |
 
-## 6. Detection (PHASE 06)
+## 6. Detection (PHASE 06) – מומש
+הקובץ: `tests/test_detection.py` (29 בדיקות). הגבולות נבנים ביד בכל בדיקה: NARROW = I 97–99 ו-UCL_MR 1.0; WIDE = I 95–101 ו-UCL_MR 1.0; Spec 96–100.
 
-| ID | Test | Expected | AC |
-|---|---|---|---|
-| T-DET-01 | בתוך כל הגבולות | `is_oot=False`, `is_oos=False` | AC-08 |
-| T-DET-02 | בתוך ה-Spec ומחוץ ל-UCL | `is_oot=True`, `is_oos=False` | AC-08 |
-| T-DET-03 | **OOS only – unit tests ייעודיים:** קלט סינתטי עם גבולות בקרה רחבים מה-Spec (למשל LCL=95.0, UCL=101.0 מול Spec של 96–100). ערכים 95.5 ו-100.5 נמצאים מחוץ ל-Spec ובתוך גבולות הבקרה | `is_oot=False`, `is_oos=True` | AC-08 |
-| T-DET-04 | מחוץ ל-Spec ומחוץ לגבולות הבקרה | `is_oot=True`, `is_oos=True` | AC-08 |
-| T-DET-05 | בדיוק על UCL או LCL | `is_oot=False` | AC-08 |
-| T-DET-06 | בדיוק על LSL או USL | `is_oos=False` | AC-08 |
-| T-DET-07 | Gate נכשל | detection לא רץ, ואין דגלים | AC-05 |
-| T-DET-08 | עצמאות: שינוי ב-Spec לא משנה את `is_oot`, ושינוי בגבולות לא משנה את `is_oos` | מתקיים | AC-08 |
+| ID | Test | Expected | AC | Status |
+|---|---|---|---|---|
+| T-DET-01 | כל 8 הצירופים של (`i_signal`, `mr_signal`, `oos`) | הדגלים, `oot = i OR mr` והקטגוריה נכונים | AC-08 | ✅ |
+| T-DET-02 | בתוך ה-Spec ומחוץ ל-UCL_I (99.5, NARROW) | `OOT` | AC-08 | ✅ |
+| T-DET-03 | **OOS only:** 95.5 ו-100.5 עם WIDE | `oot=False`, `oos=True`, `OOS` | AC-08 | ✅ |
+| T-DET-04 | מחוץ ל-Spec ומחוץ לגבולות הבקרה | `OOT_AND_OOS` | AC-08 | ✅ |
+| T-DET-05 | בדיוק על LCL_I/UCL_I (97.0, 99.0) ועל UCL_MR (1.0) | אין דגל | AC-08 | ✅ |
+| T-DET-06 | בדיוק על LSL/USL (96.0, 100.0) | `oos=False` | AC-08 | ✅ |
+| T-DET-07 | Gate נכשל | `MonitoringBlockedError`, אין דגלים | AC-05 | ✅ |
+| T-DET-08 | עצמאות: שינוי Spec לא משנה `i/mr_signal`; שינוי גבולות לא משנה `oos` | מתקיים | AC-08 | ✅ |
+| T-DET-09 | MR בלבד (98.0, MR 1.5) | `OOT` עם `i_signal=False` | AC-08 | ✅ |
+| T-DET-10 | הצעד הקטן ביותר מעל הגבול (`nextafter`) | חריגה, וההסבר מציג `<0.001` | AC-08 | ✅ |
+| T-DET-11 | MR מתוצאות עם 2 ספרות (1.3499999999999943) | נשווה כמו שהוא, בלי עיגול | AC-08 | ✅ |
+| T-DET-12 | הסברים: גבול + הפרש, דטרמיניסטי, ASCII, בלי החלטת איכות | מתקיים | AC-08 | ✅ |
+| T-DET-13 | `detect_monitoring`: רק שורות monitoring, MR ראשון מה-baseline, הקלט לא משתנה | מתקיים | AC-06 | ✅ |
+| T-DET-14 | נתוני ה-demo (בזיכרון) מול ה-manifest | `i_signal`↔`Expected_OOT`, `mr_signal`↔`Expected_MR_signal`, `oos`↔`Expected_OOS`; אין `OOS` בלבד | AC-08 | ✅ |
 
 ## 7. Charts (PHASE 07)
 
@@ -159,9 +166,9 @@ updated: 2026-12-05
 | AC-02 | T-GEN-09 | ✅ (Phase 03) |
 | AC-03 | T-VAL-01…16, T-LOAD-01…05, M-05 | ✅ unit tests (M-05 in Phase 08) |
 | AC-04 | T-SPC-01…03, 05…08, 10 | ✅ |
-| AC-05 | T-GATE-01…08, 10, 11, T-SPC-09, T-DET-07, M-04 | ✅ T-GATE · 🔲 T-DET-07, M-04 |
+| AC-05 | T-GATE-01…08, 10, 11, T-SPC-09, T-DET-07, M-04 | ✅ T-GATE, T-DET-07 · 🔲 M-04 |
 | AC-06 | T-GATE-09 | ✅ |
 | AC-07 | T-SPC-04 | ✅ |
-| AC-08 | T-DET-01…06/08, M-03 | 🔲 |
+| AC-08 | T-DET-01…14, M-03 | ✅ unit tests · 🔲 M-03 |
 | AC-09 | M-01, M-02, M-06 | 🔲 |
 | AC-10 | Quality gate | 🔲 |

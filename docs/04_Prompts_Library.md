@@ -82,6 +82,13 @@ updated: 2026-12-05
 - **Result:** ראו [[01_Development_Log#PHASE 05 – SPC calculations & baseline gate]].
 - **Lessons learned:** הרצה של הקוד על הקובץ האמיתי **בקונסול** מצאה בעיה שהבדיקות לא מצאו (תווים מיוחדים). כדאי לבדוק גם איך התוצאה **מוצגת**, לא רק אם היא נכונה.
 
+## P-012 – PHASE 06: Independent OOT/OOS detection
+- **Phase:** [[01_Development_Log#PHASE 06 – Independent OOT and OOS detection]]
+- **Prompt (summary):** ממש `detection.py` לשורות monitoring בלבד: `i_signal` (מחוץ לגבולות I), `mr_signal` (MR מעל UCL_MR), `oot = i OR mr`, `oos` (מחוץ ל-Spec). קטגוריות NORMAL, OOT, OOS, OOT_AND_OOS. הסברים דטרמיניסטיים עם הגבול וההפרש. שוויון אינו חריגה; לתעד את טיפול הדיוק. לבדוק את כל 8 הצירופים, שוויון, MR בלבד וצירופים. לציין ש-OOS בלבד לא מופיע ב-demo. בלי Nelson, חלונות נעים, AI או החלטות איכות.
+- **Clarification:** "Approved": חריגת MR היא OOT (D-022), branch מ-`phase/05-spc-gate`, לא לגעת ב-`.gitignore`.
+- **Result:** ראו [[01_Development_Log#PHASE 06 – Independent OOT and OOS detection]].
+- **Lessons learned:** כשהגדרת שלב סותרת את ה-SPEC, כדאי להציג את **ההשפעה על הנתונים בפועל** (אילו שורות ישנו סיווג) לפני ההחלטה.
+
 ---
 
 ## תבנית לפרומפט חדש (Prompt template)

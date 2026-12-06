@@ -14,7 +14,7 @@ analytical test results over time with I-MR statistical control charts and flags
 - Show the history of one QC test result as an easy-to-read trend.
 - Calculate I-MR (Individuals and Moving Range) control limits.
 - Detect OOS results (outside the specification limits).
-- Detect OOT results (outside the fixed I-chart control limits), independently of OOS.
+- Detect OOT results (outside the frozen I-chart limits, or a moving range above the MR-chart limit), independently of OOS.
 - Base every flag on **deterministic, reproducible Python calculations**.
   No AI or machine-learning model decides whether a result is OOT or OOS.
 - Keep the project small, transparent, and easy to review.
@@ -84,9 +84,10 @@ For results `x1 ... xn`:
   If the gate fails, monitoring is blocked.
 - **OOS:** the result is outside the specification limits for Purity (%).
   The specification limits are fictional and configurable.
-- **OOT:** the result is outside the fixed I-chart control limits (UCL/LCL).
-- OOT and OOS are evaluated **independently**. A result can be OK, OOT only,
-  OOS only, or both. Full details are in [SPEC.md](SPEC.md).
+- **OOT:** the result is outside the frozen I-chart control limits (UCL/LCL), **or** its moving
+  range is above the MR-chart UCL.
+- OOT and OOS are evaluated **independently**. A result can be NORMAL, OOT, OOS,
+  or OOT_AND_OOS. Full details are in [SPEC.md](SPEC.md).
 
 ---
 

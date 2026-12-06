@@ -118,13 +118,19 @@ python -m pytest tests	est_statistics.py -v
 
 ---
 
-## Phase 06 – Independent OOT and OOS detection
-**Objective:** Single-point rule, two independent flags (SPEC §8).
-- [ ] `detection.py`: `is_oot` and `is_oos`. They run only when the gate passed
-- [ ] Tests: all four outcomes (including dedicated "OOS only" tests with suitable synthetic limits), values exactly on the limits, and independence (TEST_PLAN §6)
+## Phase 06 – Independent OOT and OOS detection ✅ Done (pending instructor review)
+**Objective:** Single-point rule, independent flags for monitoring rows (SPEC §8, D-022).
+- [x] `detection.py`: `i_signal`, `mr_signal`, `oot = i_signal OR mr_signal`, `oos`; category NORMAL / OOT / OOS / OOT_AND_OOS; deterministic explanations
+- [x] Runs only when the gate passed (`MonitoringBlockedError` otherwise). First MR uses the last baseline result
+- [x] Strict inequalities, full precision, no epsilon; rounding only in the explanation text
+- [x] Tests in `tests/test_detection.py`: all 8 flag combinations, values on the limits, MR only, independence, demo dataset vs manifest (TEST_PLAN §6)
+
+```cmd
+python -m pytest tests\test_detection.py -v
+```
 
 **Acceptance:** AC-08. The quality gate passes.
-**Git checkpoint:** Branch `phase/06-detection`. Commit `Phase 06: independent OOT and OOS detection`.
+**Git checkpoint:** Branch `phase/06-detection` (created from `phase/05-spc-gate`). Commit (by the user) `Phase 06: independent OOT and OOS detection`.
 
 ---
 

@@ -190,6 +190,20 @@ updated: 2026-12-05
   7. הודעות למשתמש ב-ASCII בלבד (E-006).
 - **Reason:** הפרדה בין חשבון למדיניות מאפשרת לבדוק כל אחד בנפרד. גבולות שאי אפשר לשנות מונעים מה-monitoring "לזוז" את הגבולות.
 
+## D-022 – חריגת MR היא OOT; מימוש detection (PHASE 06)
+- **Date:** 2026-12-06
+- **Status:** Accepted (אושר ע"י המשתמשת). מחכה לאישור המנחה.
+- **Context:** SPEC §8 ו-§12.2 קבעו שחריגת MR ב-monitoring היא להצגה בלבד. הגדרת PHASE 06 קובעת `oot = i_signal OR mr_signal`.
+- **Decision:**
+  1. `oot = i_signal OR mr_signal`. שלושת הדגלים (`i_signal`, `mr_signal`, `oos`) נשמרים בנפרד בתוצאה.
+  2. Category: `NORMAL`, `OOT`, `OOS`, `OOT_AND_OOS`. היא נשמרת כטקסט בטבלה.
+  3. אי-שוויון חזק, דיוק מלא, בלי epsilon ובלי עיגול לפני השוואה. עיגול רק בהסבר (`<0.001` להפרש זעיר).
+  4. ה-detection רץ רק אם ה-gate עבר (`MonitoringBlockedError`), ורק על שורות monitoring.
+  5. ה-generator וה-manifest **לא שונו**. מיפוי: `Expected_OOT` ↔ `i_signal`, `Expected_MR_signal` ↔ `mr_signal`, `Expected_OOS` ↔ `oos`.
+  6. ההסברים מתארים עובדות בלבד, בלי החלטת איכות.
+- **Consequence:** בקובץ ה-demo שורות 5, 9, 13, 17 (חזרה לרמה אחרי קפיצה) ושורה 16 הן עכשיו OOT. סגירת SPEC §12.2.
+- **Supersedes:** את ההגדרה "MR להצגה בלבד" ב-SPEC §8 הקודם.
+
 ---
 
 ## תבנית להחלטה חדשה (Decision template)

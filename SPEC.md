@@ -185,20 +185,37 @@ Here $2.66 = 3/d_2$ and $3.267 = D_4$, with $d_2 = 1.128$ for moving ranges of 2
 - The constants are exactly 2.66 and 3.267 (not $3/1.128 = 2.6596…$).
 - The results are deterministic: the same file always gives the same limits, gate result and flags.
 
-## 8. OOT and OOS detection (`detection.py`)
+## 8. OOT and OOS detection (`detection.py`, Phase 06, D-022)
 
-This step runs **only if the baseline gate passed**. Each monitoring observation gets two independent flags:
+This step runs **only if the baseline gate passed** (otherwise `MonitoringBlockedError`).
+It applies to **monitoring rows only**, in file order, with the frozen limits.
 
 | Flag | Rule (single-point rule) | Uses |
 |---|---|---|
-| `is_oos` | $x < LSL$ **or** $x > USL$ | Specification limits only |
-| `is_oot` | $x < LCL_I$ **or** $x > UCL_I$ | Frozen I-chart limits only |
+| `i_signal` | $x < LCL_I$ **or** $x > UCL_I$ | Frozen I-chart limits |
+| `mr_signal` | $MR > UCL_{MR}$ (the first monitoring MR uses the last baseline result) | Frozen MR-chart limit |
+| `oot` | `i_signal` **or** `mr_signal` | Control limits only |
+| `oos` | $x < LSL$ **or** $x > USL$ | Specification limits only |
 
-- Neither flag depends on the other or hides it. There are four possible outcomes: OK, OOT only, OOS only, OOT + OOS.
-- Strict inequalities are used: a value **exactly on** a limit is **not** flagged.
-- Nelson/Western Electric run rules are **out of scope** (see the backlog).
-- A monitoring MR above $UCL_{MR}$ is shown on the MR chart for information only.
-  It is not an OOT flag (open point §11).
+- `oot` and `oos` are **independent**; neither hides the other. The category is
+  `NORMAL`, `OOT`, `OOS` or `OOT_AND_OOS`. The three underlying flags are always kept, so the
+  reason for an OOT (I chart, MR chart or both) is visible.
+- Strict inequalities: a value **exactly on** a limit is **not** an exceedance.
+- **Numerical precision:** comparisons use full floating-point precision, with no tolerance
+  (epsilon) and no rounding before comparing. An MR computed from two-decimal results can carry
+  a tiny binary error (for example $98.69 - 97.34 = 1.3499999999999943$); it is compared as is.
+  Rounding (3 decimals) is used only in the explanation text; a positive difference smaller
+  than 0.0005 is shown as `<0.001`.
+- Each row gets a deterministic, ASCII explanation that names the exceeded limit and the
+  difference, for example `Result 99.460 is above UCL_I 98.912 by 0.548.` It states facts only
+  and makes no quality decision.
+- Output columns: `Sample_ID, Date, Result, MR, i_signal, mr_signal, oot, oos, category, explanation`.
+  The input is not modified.
+- Out of scope: Nelson/Western Electric run rules, rolling windows, AI, automatic quality decisions.
+- With the demo limits (≈ 97.12–98.91 %) inside the specification, **OOS only cannot occur** in
+  the demo workbook. It is covered by unit tests with control limits wider than the spec (D-016).
+- Manifest mapping: the Phase 03 manifest's `Expected_OOT` column is the **I-chart signal**.
+  Compare `Expected_OOT` ↔ `i_signal`, `Expected_MR_signal` ↔ `mr_signal`, `Expected_OOS` ↔ `oos`.
 
 ## 9. Application (local Streamlit)
 
@@ -220,7 +237,7 @@ The app runs locally at `http://localhost:8501`.
 5. **I chart (Plotly)**: baseline and monitoring points drawn differently, CL/UCL/LCL and LSL/USL
    lines, with OOT and OOS points highlighted differently.
 6. **MR chart (Plotly)**: MR values with $CL_{MR}$ and $UCL_{MR}$.
-7. **Results table**: Sample_ID, Date, Phase, Result, MR, `is_oot`, `is_oos`.
+7. **Results table**: Sample_ID, Date, Result, MR, `i_signal`, `mr_signal`, `oot`, `oos`, category, explanation.
 
 ## 10. Architecture
 
@@ -240,7 +257,7 @@ config.py  ◄── constants used by all modules
 | `src/qc_oot_monitor/data_loader.py` | Read the uploaded `.xlsx` bytes from memory into a DataFrame (paths refused, nothing written to disk) | No |
 | `src/qc_oot_monitor/validation.py` | Schema and content validation (§5.3). Returns a list of `ValidationIssue` (rule, message, rows) | No |
 | `src/qc_oot_monitor/spc.py` | Moving ranges, frozen I-MR limits, baseline acceptance gate (§6–7) | No |
-| `src/qc_oot_monitor/detection.py` | Independent `is_oot` and `is_oos` flags (§8) | No |
+| `src/qc_oot_monitor/detection.py` | Monitoring flags `i_signal`, `mr_signal`, `oot`, `oos`, category and explanation (§8) | No |
 | `src/qc_oot_monitor/charts.py` | Build the Plotly I and MR figures from computed results | No |
 | `app.py` (project root) | Streamlit layout: upload, messages, tables, and display of the figures | Yes |
 | `scripts/generate_demo_data.py` | Synthetic Excel and manifest generator with the required `--output` | No |
@@ -257,7 +274,7 @@ The way `app.py` imports the `src` package is decided in Phase 08.
 | AC-05 | Each gate condition G1–G5 can fail on its own. A failure blocks monitoring and is explained |
 | AC-06 | Baseline rows are never removed or changed by the app |
 | AC-07 | The limits come from the baseline only and do not change when monitoring rows are added |
-| AC-08 | All four outcomes (OK, OOT only, OOS only, OOT + OOS) are detected correctly in unit tests, and values exactly on a limit are not flagged. The demo workbook shows OK, OOT only, OOT + OOS and an MR-only signal, matching its manifest |
+| AC-08 | All eight combinations of `i_signal`, `mr_signal` and `oos`, and the four categories (NORMAL, OOT, OOS, OOT_AND_OOS), are detected correctly in unit tests, and values exactly on a limit are not flagged. The demo workbook shows NORMAL, OOT (I only, MR only, both) and OOT_AND_OOS, matching its manifest |
 | AC-09 | The app works only through manual upload, has no hardcoded data path, and does not refresh automatically |
 | AC-10 | `pytest`, `ruff check` and `ruff format --check` all pass |
 
@@ -265,4 +282,5 @@ Full test cases: [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
 
 ## 12. Open points for the instructor
 1. ~~Confirm the fictional spec limits~~. Resolved: the Phase 03 definition sets LSL 96 % and USL 100 % (D-017).
-2. Confirm that a monitoring MR above $UCL_{MR}$ is display-only in the MVP (not an OOT flag).
+2. ~~Confirm that a monitoring MR above $UCL_{MR}$ is display-only~~. Resolved by the Phase 06
+   definition: an MR above $UCL_{MR}$ is an OOT signal (`mr_signal`, D-022). Instructor to confirm.

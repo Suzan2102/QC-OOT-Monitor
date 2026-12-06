@@ -29,7 +29,7 @@ QC_OOT_Monitor_Guide_HE_v3_From_Zero.html
 # Additional Excel formats
 *.xlsm
 *.xlsb
-
+git status
 # Additional secrets
 secrets/
 *.pem
