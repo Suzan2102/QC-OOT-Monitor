@@ -164,6 +164,20 @@ updated: 2026-12-05
 | M-07 | הסרת/החלפת קובץ | התוצאות הקודמות נמחקות מיד | AC-09 | ✅ |
 | M-08 | `git status` | אין קובצי Excel ב-repo | AC-01 | ✅ |
 
+## 8a. Premium UI/UX and regression (PHASE 08) – מומש
+| ID | Test | Expected | Status |
+|---|---|---|---|
+| T-REG-01…04 | `test_regression.py`: שני מערכי נתונים סינתטיים מול snapshot מ-`60fdf06` | גבולות (float מדויק), G1–G5, ספירות, ו-20 שורות (דגלים, קטגוריה, הסבר) זהים | ✅ |
+| T-REG-05 | ערכי הייחוס של המשתמשת | 30/20 · 14/5/0/1 · 98.004 / 97.696 / 98.311 / 0.116 / 0.377 | ✅ |
+| T-UI-01 | שדות מובנים ב-detection | גבול + חריגה נכונים; `None` כשאין חריגה או בשוויון | ✅ |
+| T-UI-02 | KPI ו-filter | 5 כרטיסים; סינון לפי קטגוריה; חיפוש טקסט (לא regex) | ✅ |
+| T-UI-03 | התראות | סדר: חמור קודם; הגבול והחריגה מהשדות המובנים | ✅ |
+| T-UI-04 | מילון | 15 מונחים בעברית ובאנגלית; נוסחאות מבודדות LTR בעברית | ✅ |
+| T-UI-05 | לוגו | placeholder בלי קובץ; קובץ מקומי כשקיים; `assets/brand/` ב-`.gitignore` | ✅ |
+| T-UI-06 | CSS/SVG | reduced-motion, פעימה איטית 3s, בלי `@import` / CDN / script | ✅ |
+| T-APP-E2E | `test_app.py` (22, AppTest): העלאה → Run → כל 9 הסקציות; לחיצת KPI → טבלה מסוננת (14/5/0/1/20); View details → dialog → ניווט; חיפוש; קובץ לא תקין מחליף תוצאות; החלפה/הסרה מנקה; gate נכשל; Sample_ID עם HTML עובר escaping | ✅ |
+| M-UI | בדיקה בדפדפן עם `QC_OOT_Demo_Purity.xlsx` | ראו [[06_Test_Results]] | ✅ |
+
 ## 9. End-to-end (PHASE 09)
 
 | ID | Test | Expected | AC |

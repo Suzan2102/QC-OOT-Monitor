@@ -209,7 +209,10 @@ It applies to **monitoring rows only**, in file order, with the frozen limits.
 - Each row gets a deterministic, ASCII explanation that names the exceeded limit and the
   difference, for example `Result 99.460 is above UCL_I 98.912 by 0.548.` It states facts only
   and makes no quality decision.
-- Output columns: `Sample_ID, Date, Result, MR, i_signal, mr_signal, oot, oos, category, explanation`.
+- Output columns: `Sample_ID, Date, Result, MR, i_signal, mr_signal, oot, oos, category, explanation`,
+  plus the structured deviation fields (Phase 08, additive): `i_limit_name`, `i_limit`, `i_excess`,
+  `mr_limit`, `mr_excess`, `spec_limit_name`, `spec_limit`, `spec_excess`. They hold the exceeded
+  limit and the positive excess used in the explanation, and are empty when nothing was exceeded.
   The input is not modified.
 - Out of scope: Nelson/Western Electric run rules, rolling windows, AI, automatic quality decisions.
 - With the demo limits (≈ 97.12–98.91 %) inside the specification, **OOS only cannot occur** in
@@ -236,28 +239,31 @@ The app runs at `http://localhost:8501`. Stop it with **Ctrl+C** in the CMD wind
 | `server.maxUploadSize` | `10` (MB) | The demo workbook is about 7 KB |
 | `client.showErrorDetails` | `"none"` | No Python tracebacks in the browser |
 
-### 9.2 Screens and behaviour
-1. **Banner** (always shown): `SYNTHETIC DATA ONLY`, plus fixed `DEMO-P01`, Purity (%), spec 96–100 %.
-2. **Upload**: `st.file_uploader`, `.xlsx` only, from any local folder. The bytes are read in
-   memory (`getvalue()`) and never written to disk.
-3. **Run analysis** button: the analysis starts **only** when it is pressed (disabled without a file).
-4. **Stale results are cleared** when the file is changed or removed (callback plus a SHA-256
-   check of the bytes), and every run replaces the previous result, including a failed one.
-5. **Validation / load errors**: the full list with rule codes and Excel row numbers; no charts.
-6. **Baseline gate**: G1–G5 table with status, explanation and Sample_IDs. If it fails:
-   "Monitoring blocked", and only baseline charts (spec lines, no control limits).
-7. **Frozen limits**: CL, LCL_I, UCL_I, MR-bar, UCL_MR, n baseline (3 decimals).
-8. **Status counts**: NORMAL, OOT, OOS, OOT_AND_OOS (mutually exclusive) and TOTAL monitoring,
-   each with a coloured text label.
-9. **I chart (Plotly)**: baseline vs monitoring separated by a dotted line; frozen CL/UCL/LCL;
-   LSL/USL (**I chart only**); monitoring points by category.
-10. **MR chart (Plotly)**: MRs (first baseline MR undefined), CL_MR, UCL_MR, LCL_MR = 0; no spec lines.
-11. **Deviations table** (non-NORMAL rows with the reason) and **all monitoring results** table.
-
-Colours: **green** NORMAL, **amber** OOT, **red** OOS and OOT_AND_OOS. Every category also has
-a text label and a distinct marker symbol, so the meaning never depends on colour alone.
-Tooltips show Sample_ID, date, result, MR, status and the explanation (one sentence per line).
-Values are rounded to 3 decimals for display only.
+### 9.2 Screens and behaviour (Phase 08 dashboard)
+- **Sidebar:** logo (local authorised file or neutral placeholder), status, **Upload** (`.xlsx`,
+  in memory), **Run analysis**, and navigation between 9 sections. The uploader stays in the
+  sidebar so the file is kept while navigating.
+- **Always shown:** "SYNTHETIC DATA ONLY · educational prototype · educational QC laboratory prototype — synthetic data only".
+- **Stale results are cleared** when the file is changed or removed (callback + SHA-256), and each
+  run replaces the previous result, including a failed one.
+- **Sections:** Overview, Data Upload, Baseline & Control Limits, Monitoring Dashboard,
+  Individuals Chart, Moving Range Chart, Deviation Investigation, Statistical Knowledge Center,
+  About the Project.
+- **KPI cards** (Normal, OOT only, OOS only, OOT & OOS, Total): animated counters (CSS only);
+  **View results** opens Deviation Investigation with that classification filter.
+- **Alert cards** (non-Normal rows, most severe first): Sample ID, date, result, classification,
+  each exceeded limit with its value and deviation (from the structured detection fields), reason,
+  and **View details** (dialog with a link to the investigation). Critical alerts (OOS, OOT & OOS)
+  have a slow 3-second glow; `prefers-reduced-motion` disables all animation.
+- **Charts:** frozen control band and limits (teal), specification lines (red, I chart only),
+  baseline/monitoring separator, colour + symbol + text per class, hover details; clicking or
+  box-selecting points shows the sample details under the chart.
+- **Deviation Investigation:** classification filter, plain-text Sample ID search, alert cards,
+  table with I signal / MR signal / Spec violation / Exceeded limits / Reason.
+- **Glossary:** an (i) tooltip in English and Hebrew next to each abbreviation; the Knowledge
+  Center lists 15 terms and 7 topics with formulas.
+- Colours: emerald Normal, amber OOT, red OOS, deep red OOT & OOS. Values are rounded to 3
+  decimals for display only. Text from the file is HTML-escaped. All assets are local; no web fonts.
 
 ## 10. Architecture
 
@@ -279,6 +285,7 @@ config.py  ◄── constants used by all modules
 | `src/qc_oot_monitor/spc.py` | Moving ranges, frozen I-MR limits, baseline acceptance gate (§6–7) | No |
 | `src/qc_oot_monitor/detection.py` | Monitoring flags `i_signal`, `mr_signal`, `oot`, `oos`, category and explanation (§8) | No |
 | `src/qc_oot_monitor/charts.py` | Build the Plotly I and MR figures from computed results | No |
+| `src/qc_oot_monitor/ui/` (Phase 08) | Presentation only. Pure: `theme`, `glossary`, `view_model`, `assets`. Streamlit: `components`, `sections`, `state`. Plus `styles.css` and SVG assets. Never recalculates statistics | `components`, `sections`, `state` only |
 | `src/qc_oot_monitor/analysis.py` | Run the pipeline in order (load → validate → gate → detection) and stop at the first failing stage. No calculations of its own | No |
 | `app.py` (project root) | Streamlit layout: banner, upload, Run analysis, messages, counts, tables, figures | Yes |
 | `scripts/generate_demo_data.py` | Synthetic Excel and manifest generator with the required `--output` | No |

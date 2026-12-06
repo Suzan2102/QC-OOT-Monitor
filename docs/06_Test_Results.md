@@ -11,7 +11,7 @@ updated: 2026-12-05
 חזרה ל-[[00_Project_Overview]] · שיטות: [[07_Statistical_Methods]] · יומן: [[01_Development_Log]].
 
 > [!info] מצב נוכחי
-> הורצו smoke tests של הסביבה, בדיקות של ה-generator (PHASE 03) בדיקות של `config`, `data_loader` ו-`validation` (PHASE 04), בדיקות של `spc.py` (PHASE 05) ובדיקות של `detection.py` (PHASE 06), ובדיקות של הגרפים, ה-pipeline והאפליקציה (PHASE 07).
+> הורצו smoke tests של הסביבה, בדיקות של ה-generator (PHASE 03) בדיקות של `config`, `data_loader` ו-`validation` (PHASE 04), בדיקות של `spc.py` (PHASE 05) ובדיקות של `detection.py` (PHASE 06), ובדיקות של הגרפים, ה-pipeline והאפליקציה (PHASE 07), ובדיקות רגרסיה ו-UI (PHASE 08).
 
 ## בדיקות סביבה (Environment checks)
 
@@ -38,6 +38,10 @@ updated: 2026-12-05
 | 2026-12-06 | 06 (final) | `python -m pytest -q` | 187 | 0 | + 29 detection |
 | 2026-12-06 | 07 | `python -m pytest tests/test_analysis.py tests/test_charts.py tests/test_app.py -q` | 23 | 0 | עבר בהרצה הראשונה |
 | 2026-12-06 | 07 (final) | `python -m pytest -q` | 211 | 0 | + 7 analysis + 10 charts + 6 app + 1 statistics |
+| 2026-12-06 | 08 (regression first) | `python -m pytest tests/test_regression.py -q` | 9 | 0 | snapshot מ-`60fdf06`, לפני כל שינוי |
+| 2026-12-06 | 08 (charts redesign) | `python -m pytest tests/test_charts.py -q` | 6 | 4 | ❌ מכוון: הבדיקות בדקו צבעים/תוויות ישנים. עודכנו → 12 passed |
+| 2026-12-06 | 08 (app rewrite) | `python -m pytest -q` | 220 | 2 | ❌ מכוון: בדיקות Phase 07 של המבנה הישן. נכתבו מחדש |
+| 2026-12-06 | 08 (final) | `python -m pytest -v` | 284 | 0 | + 9 regression + 46 ui_view_model + 22 app (e2e) + 2 charts |
 
 ## Lint & format (Ruff)
 
@@ -62,6 +66,9 @@ updated: 2026-12-05
 | 2026-12-06 | 06 (after fix) | `python -m ruff format --check .` | `30 files already formatted` |
 | 2026-12-06 | 07 | `python -m ruff check .` | ❌ במהלך העבודה: E501 (×2), B905 (×1). אחרי תיקון: `All checks passed!` |
 | 2026-12-06 | 07 | `python -m ruff format --check .` | `36 files already formatted` |
+| 2026-12-06 | 08 | `python -m ruff check .` | ❌ בדרך: E501 ×6, I001 ×1. אחרי תיקון: `All checks passed!` |
+| 2026-12-06 | 08 | `python -m ruff format --check .` | `46 files already formatted` |
+| 2026-12-06 | 08 | `python -m pip check` | `No broken requirements found.` |
 
 ## PHASE 03 – generator execution (actual)
 
@@ -117,6 +124,22 @@ Validation 0 · gate passed · 20 monitoring rows: **12 NORMAL, 7 OOT, 1 OOT_AND
 | דפדפן: gate נכשל | Monitoring blocked (G2, G4, G5), `DEMO-P01-S010` |
 | דפדפן: הסרת קובץ | התוצאות נמחקו |
 | עצירה | התהליך נעצר; פורט 8501 סגור |
+
+## PHASE 08 – UI checks (actual)
+בדפדפן, עם עותק זמני של `QC_OOT_Demo_Purity.xlsx` (נמחק בסוף):
+
+| Check | Result |
+|---|---|
+| שרת | `127.0.0.1:8501` בלבד |
+| KPI | Normal **14** · OOT only **5** · OOS only **0** · OOT & OOS **1** · Total **20** (המונה מסתיים בערך הנכון) |
+| Baseline & Control Limits | G1–G5 PASS; CL **98.004**, LCL_I **97.696**, UCL_I **98.311**, MR-bar **0.116**, UCL_MR **0.377**, n = 30 |
+| התראה קריטית | SYN-045 · 2026-02-14 · 95.700 % · OOT & OOS · LCL_I 97.696 (1.996) · UCL_MR 0.377 (2.023) · LSL 96 (0.300) |
+| לחיצה על KPI "OOT only" | Deviation Investigation, סינון OOT only, 5 of 20 |
+| View details → Open in Deviation Investigation | dialog עם הדגלים; ניווט עם חיפוש `SYN-035`, 1 of 20 |
+| Tooltip | UCL: אנגלית + עברית |
+| בחירת נקודה בגרף I | כרטיס הפרטים של SYN-045 |
+| קובץ לא תקין אחרי תקין | התוצאות נמחקו מיד; אחרי Run: 2 שגיאות (V07 שורה 2, V08 שורה 5), סטטוס "Validation failed" |
+| בעיות שתוקנו בדרך | E-007 (CSS לא נטען), E-008 (אייקונים כטקסט), כרטיס בתוך כרטיס, שם קובץ לא קריא, נוסחה הפוכה בעברית |
 
 ## Documentation checks (PHASE 02)
 

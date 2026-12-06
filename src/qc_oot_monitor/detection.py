@@ -39,7 +39,17 @@ RESULT_COLUMNS: tuple[str, ...] = (
     "oos",
     "category",
     "explanation",
+    # Structured deviation fields (Phase 08). None when the limit was not exceeded.
+    "i_limit_name",
+    "i_limit",
+    "i_excess",
+    "mr_limit",
+    "mr_excess",
+    "spec_limit_name",
+    "spec_limit",
+    "spec_excess",
 )
+STRUCTURED_COLUMNS: tuple[str, ...] = RESULT_COLUMNS[RESULT_COLUMNS.index("i_limit_name") :]
 
 
 class Category(StrEnum):
@@ -65,6 +75,16 @@ class PointFlags:
     oos: bool
     category: Category
     explanation: str
+    # Structured deviation fields: the exceeded limit and the (positive) excess beyond it.
+    # They are the same numbers used in `explanation`; None when nothing was exceeded.
+    i_limit_name: str | None = None  # "UCL_I" or "LCL_I"
+    i_limit: float | None = None
+    i_excess: float | None = None
+    mr_limit: float | None = None  # UCL_MR
+    mr_excess: float | None = None
+    spec_limit_name: str | None = None  # "LSL" or "USL"
+    spec_limit: float | None = None
+    spec_excess: float | None = None
 
 
 # --- Formatting (display only) -----------------------------------------------------------
@@ -104,19 +124,22 @@ def classify_point(
     result = float(result)
     mr = float(mr)
     parts: list[str] = []
+    i_limit_name = i_limit = i_excess = None
+    mr_limit = mr_excess = None
+    spec_limit_name = spec_limit = spec_excess = None
 
     # I chart (frozen control limits only)
     if result > limits.i_ucl:
         i_signal = True
+        i_limit_name, i_limit, i_excess = "UCL_I", limits.i_ucl, result - limits.i_ucl
         parts.append(
-            f"Result {_fmt(result)} is above UCL_I {_fmt(limits.i_ucl)} "
-            f"by {_fmt_diff(result - limits.i_ucl)}."
+            f"Result {_fmt(result)} is above UCL_I {_fmt(i_limit)} by {_fmt_diff(i_excess)}."
         )
     elif result < limits.i_lcl:
         i_signal = True
+        i_limit_name, i_limit, i_excess = "LCL_I", limits.i_lcl, limits.i_lcl - result
         parts.append(
-            f"Result {_fmt(result)} is below LCL_I {_fmt(limits.i_lcl)} "
-            f"by {_fmt_diff(limits.i_lcl - result)}."
+            f"Result {_fmt(result)} is below LCL_I {_fmt(i_limit)} by {_fmt_diff(i_excess)}."
         )
     else:
         i_signal = False
@@ -127,10 +150,8 @@ def classify_point(
     # MR chart (upper limit only; LCL_MR = 0 and an MR cannot be negative)
     if mr > limits.mr_ucl:
         mr_signal = True
-        parts.append(
-            f"MR {_fmt(mr)} is above UCL_MR {_fmt(limits.mr_ucl)} "
-            f"by {_fmt_diff(mr - limits.mr_ucl)}."
-        )
+        mr_limit, mr_excess = limits.mr_ucl, mr - limits.mr_ucl
+        parts.append(f"MR {_fmt(mr)} is above UCL_MR {_fmt(mr_limit)} by {_fmt_diff(mr_excess)}.")
     else:
         mr_signal = False
         parts.append(f"MR {_fmt(mr)} is not above UCL_MR {_fmt(limits.mr_ucl)}.")
@@ -138,13 +159,15 @@ def classify_point(
     # Specification (independent of the control limits)
     if result < lsl:
         oos = True
+        spec_limit_name, spec_limit, spec_excess = "LSL", float(lsl), lsl - result
         parts.append(
-            f"Result is below LSL {lsl:g} {config.UNIT} by {_fmt_diff(lsl - result)} (OOS)."
+            f"Result is below LSL {lsl:g} {config.UNIT} by {_fmt_diff(spec_excess)} (OOS)."
         )
     elif result > usl:
         oos = True
+        spec_limit_name, spec_limit, spec_excess = "USL", float(usl), result - usl
         parts.append(
-            f"Result is above USL {usl:g} {config.UNIT} by {_fmt_diff(result - usl)} (OOS)."
+            f"Result is above USL {usl:g} {config.UNIT} by {_fmt_diff(spec_excess)} (OOS)."
         )
     else:
         oos = False
@@ -160,6 +183,14 @@ def classify_point(
         oos=oos,
         category=category_for(oot, oos),
         explanation=" ".join(parts),
+        i_limit_name=i_limit_name,
+        i_limit=i_limit,
+        i_excess=i_excess,
+        mr_limit=mr_limit,
+        mr_excess=mr_excess,
+        spec_limit_name=spec_limit_name,
+        spec_limit=spec_limit,
+        spec_excess=spec_excess,
     )
 
 
@@ -207,6 +238,7 @@ def detect_monitoring(
                 "oos": flags.oos,
                 "category": flags.category.value,  # plain text in the table
                 "explanation": flags.explanation,
+                **{name: getattr(flags, name) for name in STRUCTURED_COLUMNS},
             }
         )
     return pd.DataFrame(rows, columns=list(RESULT_COLUMNS), index=monitoring.index)

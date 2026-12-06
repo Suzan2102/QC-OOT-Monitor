@@ -1,0 +1,577 @@
+{
+ "source": "QC_OOT_Demo_Purity.xlsx (synthetic, SYN-001..SYN-050)",
+ "limits": {
+  "n": 30,
+  "mean": 98.00366666666667,
+  "mr_bar": 0.11551724137931113,
+  "i_cl": 98.00366666666667,
+  "i_ucl": 98.31094252873564,
+  "i_lcl": 97.69639080459771,
+  "mr_cl": 0.11551724137931113,
+  "mr_ucl": 0.37739482758620946,
+  "mr_lcl": 0.0
+ },
+ "gate": [
+  [
+   "G1",
+   "PASS",
+   "n = 30 >= 30.",
+   []
+  ],
+  [
+   "G2",
+   "PASS",
+   "All results within 96-100 %.",
+   []
+  ],
+  [
+   "G3",
+   "PASS",
+   "MR-bar = 0.116.",
+   []
+  ],
+  [
+   "G4",
+   "PASS",
+   "All points within I limits.",
+   []
+  ],
+  [
+   "G5",
+   "PASS",
+   "All MRs <= UCL_MR.",
+   []
+  ]
+ ],
+ "counts": {
+  "NORMAL": 14,
+  "OOT": 5,
+  "OOS": 0,
+  "OOT_AND_OOS": 1,
+  "TOTAL": 20
+ },
+ "rows": [
+  {
+   "Sample_ID": "SYN-031",
+   "Result": 98.0,
+   "MR": 0.1700000000000017,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 98.000 is within I limits 97.696-98.311. MR 0.170 is not above UCL_MR 0.377. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "SYN-032",
+   "Result": 98.1,
+   "MR": 0.09999999999999432,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 98.100 is within I limits 97.696-98.311. MR 0.100 is not above UCL_MR 0.377. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "SYN-033",
+   "Result": 97.99,
+   "MR": 0.10999999999999943,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 97.990 is within I limits 97.696-98.311. MR 0.110 is not above UCL_MR 0.377. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "SYN-034",
+   "Result": 98.05,
+   "MR": 0.060000000000002274,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 98.050 is within I limits 97.696-98.311. MR 0.060 is not above UCL_MR 0.377. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "SYN-035",
+   "Result": 98.46,
+   "MR": 0.4099999999999966,
+   "i_signal": true,
+   "mr_signal": true,
+   "oot": true,
+   "oos": false,
+   "category": "OOT",
+   "explanation": "Result 98.460 is above UCL_I 98.311 by 0.149. MR 0.410 is above UCL_MR 0.377 by 0.033. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "SYN-036",
+   "Result": 98.12,
+   "MR": 0.3399999999999892,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 98.120 is within I limits 97.696-98.311. MR 0.340 is not above UCL_MR 0.377. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "SYN-037",
+   "Result": 98.03,
+   "MR": 0.09000000000000341,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 98.030 is within I limits 97.696-98.311. MR 0.090 is not above UCL_MR 0.377. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "SYN-038",
+   "Result": 97.55,
+   "MR": 0.480000000000004,
+   "i_signal": true,
+   "mr_signal": true,
+   "oot": true,
+   "oos": false,
+   "category": "OOT",
+   "explanation": "Result 97.550 is below LCL_I 97.696 by 0.146. MR 0.480 is above UCL_MR 0.377 by 0.103. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "SYN-039",
+   "Result": 97.98,
+   "MR": 0.4300000000000068,
+   "i_signal": false,
+   "mr_signal": true,
+   "oot": true,
+   "oos": false,
+   "category": "OOT",
+   "explanation": "Result 97.980 is within I limits 97.696-98.311. MR 0.430 is above UCL_MR 0.377 by 0.053. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "SYN-040",
+   "Result": 98.05,
+   "MR": 0.06999999999999318,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 98.050 is within I limits 97.696-98.311. MR 0.070 is not above UCL_MR 0.377. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "SYN-041",
+   "Result": 97.72,
+   "MR": 0.3299999999999983,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 97.720 is within I limits 97.696-98.311. MR 0.330 is not above UCL_MR 0.377. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "SYN-042",
+   "Result": 98.29,
+   "MR": 0.5700000000000074,
+   "i_signal": false,
+   "mr_signal": true,
+   "oot": true,
+   "oos": false,
+   "category": "OOT",
+   "explanation": "Result 98.290 is within I limits 97.696-98.311. MR 0.570 is above UCL_MR 0.377 by 0.193. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "SYN-043",
+   "Result": 98.04,
+   "MR": 0.25,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 98.040 is within I limits 97.696-98.311. MR 0.250 is not above UCL_MR 0.377. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "SYN-044",
+   "Result": 98.1,
+   "MR": 0.05999999999998806,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 98.100 is within I limits 97.696-98.311. MR 0.060 is not above UCL_MR 0.377. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "SYN-045",
+   "Result": 95.7,
+   "MR": 2.3999999999999915,
+   "i_signal": true,
+   "mr_signal": true,
+   "oot": true,
+   "oos": true,
+   "category": "OOT_AND_OOS",
+   "explanation": "Result 95.700 is below LCL_I 97.696 by 1.996. MR 2.400 is above UCL_MR 0.377 by 2.023. Result is below LSL 96 % by 0.300 (OOS)."
+  },
+  {
+   "Sample_ID": "SYN-046",
+   "Result": 98.02,
+   "MR": 2.319999999999993,
+   "i_signal": false,
+   "mr_signal": true,
+   "oot": true,
+   "oos": false,
+   "category": "OOT",
+   "explanation": "Result 98.020 is within I limits 97.696-98.311. MR 2.320 is above UCL_MR 0.377 by 1.943. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "SYN-047",
+   "Result": 98.12,
+   "MR": 0.10000000000000853,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 98.120 is within I limits 97.696-98.311. MR 0.100 is not above UCL_MR 0.377. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "SYN-048",
+   "Result": 97.95,
+   "MR": 0.1700000000000017,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 97.950 is within I limits 97.696-98.311. MR 0.170 is not above UCL_MR 0.377. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "SYN-049",
+   "Result": 98.03,
+   "MR": 0.0799999999999983,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 98.030 is within I limits 97.696-98.311. MR 0.080 is not above UCL_MR 0.377. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "SYN-050",
+   "Result": 98.06,
+   "MR": 0.030000000000001137,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 98.060 is within I limits 97.696-98.311. MR 0.030 is not above UCL_MR 0.377. Within specification 96-100 %."
+  }
+ ],
+ "inputs": [
+  {
+   "Sample_ID": "SYN-001",
+   "Date": "2026-01-01",
+   "Result": 97.98,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-002",
+   "Date": "2026-01-02",
+   "Result": 97.97,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-003",
+   "Date": "2026-01-03",
+   "Result": 97.98,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-004",
+   "Date": "2026-01-04",
+   "Result": 98.11,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-005",
+   "Date": "2026-01-05",
+   "Result": 97.98,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-006",
+   "Date": "2026-01-06",
+   "Result": 97.78,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-007",
+   "Date": "2026-01-07",
+   "Result": 98.05,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-008",
+   "Date": "2026-01-08",
+   "Result": 97.96,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-009",
+   "Date": "2026-01-09",
+   "Result": 97.97,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-010",
+   "Date": "2026-01-10",
+   "Result": 98.02,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-011",
+   "Date": "2026-01-11",
+   "Result": 98.03,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-012",
+   "Date": "2026-01-12",
+   "Result": 98.17,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-013",
+   "Date": "2026-01-13",
+   "Result": 98.1,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-014",
+   "Date": "2026-01-14",
+   "Result": 98.02,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-015",
+   "Date": "2026-01-15",
+   "Result": 97.89,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-016",
+   "Date": "2026-01-16",
+   "Result": 97.85,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-017",
+   "Date": "2026-01-17",
+   "Result": 98.04,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-018",
+   "Date": "2026-01-18",
+   "Result": 98.2,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-019",
+   "Date": "2026-01-19",
+   "Result": 98.01,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-020",
+   "Date": "2026-01-20",
+   "Result": 97.98,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-021",
+   "Date": "2026-01-21",
+   "Result": 98.08,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-022",
+   "Date": "2026-01-22",
+   "Result": 97.78,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-023",
+   "Date": "2026-01-23",
+   "Result": 97.95,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-024",
+   "Date": "2026-01-24",
+   "Result": 98.07,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-025",
+   "Date": "2026-01-25",
+   "Result": 98.13,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-026",
+   "Date": "2026-01-26",
+   "Result": 97.96,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-027",
+   "Date": "2026-01-27",
+   "Result": 98.06,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-028",
+   "Date": "2026-01-28",
+   "Result": 98.04,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-029",
+   "Date": "2026-01-29",
+   "Result": 98.12,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-030",
+   "Date": "2026-01-30",
+   "Result": 97.83,
+   "Phase": "baseline"
+  },
+  {
+   "Sample_ID": "SYN-031",
+   "Date": "2026-01-31",
+   "Result": 98.0,
+   "Phase": "monitoring"
+  },
+  {
+   "Sample_ID": "SYN-032",
+   "Date": "2026-02-01",
+   "Result": 98.1,
+   "Phase": "monitoring"
+  },
+  {
+   "Sample_ID": "SYN-033",
+   "Date": "2026-02-02",
+   "Result": 97.99,
+   "Phase": "monitoring"
+  },
+  {
+   "Sample_ID": "SYN-034",
+   "Date": "2026-02-03",
+   "Result": 98.05,
+   "Phase": "monitoring"
+  },
+  {
+   "Sample_ID": "SYN-035",
+   "Date": "2026-02-04",
+   "Result": 98.46,
+   "Phase": "monitoring"
+  },
+  {
+   "Sample_ID": "SYN-036",
+   "Date": "2026-02-05",
+   "Result": 98.12,
+   "Phase": "monitoring"
+  },
+  {
+   "Sample_ID": "SYN-037",
+   "Date": "2026-02-06",
+   "Result": 98.03,
+   "Phase": "monitoring"
+  },
+  {
+   "Sample_ID": "SYN-038",
+   "Date": "2026-02-07",
+   "Result": 97.55,
+   "Phase": "monitoring"
+  },
+  {
+   "Sample_ID": "SYN-039",
+   "Date": "2026-02-08",
+   "Result": 97.98,
+   "Phase": "monitoring"
+  },
+  {
+   "Sample_ID": "SYN-040",
+   "Date": "2026-02-09",
+   "Result": 98.05,
+   "Phase": "monitoring"
+  },
+  {
+   "Sample_ID": "SYN-041",
+   "Date": "2026-02-10",
+   "Result": 97.72,
+   "Phase": "monitoring"
+  },
+  {
+   "Sample_ID": "SYN-042",
+   "Date": "2026-02-11",
+   "Result": 98.29,
+   "Phase": "monitoring"
+  },
+  {
+   "Sample_ID": "SYN-043",
+   "Date": "2026-02-12",
+   "Result": 98.04,
+   "Phase": "monitoring"
+  },
+  {
+   "Sample_ID": "SYN-044",
+   "Date": "2026-02-13",
+   "Result": 98.1,
+   "Phase": "monitoring"
+  },
+  {
+   "Sample_ID": "SYN-045",
+   "Date": "2026-02-14",
+   "Result": 95.7,
+   "Phase": "monitoring"
+  },
+  {
+   "Sample_ID": "SYN-046",
+   "Date": "2026-02-15",
+   "Result": 98.02,
+   "Phase": "monitoring"
+  },
+  {
+   "Sample_ID": "SYN-047",
+   "Date": "2026-02-16",
+   "Result": 98.12,
+   "Phase": "monitoring"
+  },
+  {
+   "Sample_ID": "SYN-048",
+   "Date": "2026-02-17",
+   "Result": 97.95,
+   "Phase": "monitoring"
+  },
+  {
+   "Sample_ID": "SYN-049",
+   "Date": "2026-02-18",
+   "Result": 98.03,
+   "Phase": "monitoring"
+  },
+  {
+   "Sample_ID": "SYN-050",
+   "Date": "2026-02-19",
+   "Result": 98.06,
+   "Phase": "monitoring"
+  }
+ ]
+}

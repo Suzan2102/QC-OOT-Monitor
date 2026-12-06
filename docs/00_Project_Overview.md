@@ -56,6 +56,7 @@ QC-OOT-Monitor/
 ├── app.py                # Streamlit UI (07)
 ├── .streamlit/          # config.toml: localhost only, no telemetry (07)
 ├── src/qc_oot_monitor/   # config, data_loader, validation (04), spc (05), detection (06), charts, analysis (07)
+│   └── ui/               # dashboard (08): theme, glossary, view_model, components, sections, CSS, SVG
 ├── tests/                # pytest tests
 ├── scripts/              # generate_demo_data.py (Phase 03)
 ├── docs/                 # Obsidian vault (this folder)
@@ -118,7 +119,12 @@ QC-OOT-Monitor/
 - [x] 211 בדיקות עוברות; בדיקה ידנית בדפדפן ([[06_Test_Results]])
 - [ ] סקירה ואישור של המנחה
 
-- [ ] PHASE 08 – שמור לשלב הבא במדריך
+### PHASE 08 – Premium UI/UX dashboard ✅
+- [x] דשבורד מעבדה: ניווט ל-9 סקציות, כרטיסי KPI לחיצים, התראות עם גבול וחריגה, מילון דו-לשוני
+- [x] שדות חריגה מובנים ב-`detection.py` (תוספת בלבד)
+- [x] רגרסיה: התוצאות הסטטיסטיות זהות לפני ואחרי (snapshot מ-`60fdf06`)
+- [x] 284 בדיקות עוברות; בדיקה ידנית בדפדפן ([[06_Test_Results]])
+- [ ] סקירה ואישור של המנחה
 - [ ] PHASE 09 – E2E testing, final docs & review
 
 ## ניווט

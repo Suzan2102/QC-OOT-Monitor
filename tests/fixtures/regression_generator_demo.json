@@ -1,0 +1,275 @@
+{
+ "source": "generate_demo_data.build_dataset() seed 20261205",
+ "limits": {
+  "n": 30,
+  "mean": 98.01600000000002,
+  "mr_bar": 0.33689655172413635,
+  "i_cl": 98.01600000000002,
+  "i_ucl": 98.91214482758622,
+  "i_lcl": 97.11985517241382,
+  "mr_cl": 0.33689655172413635,
+  "mr_ucl": 1.1006410344827535,
+  "mr_lcl": 0.0
+ },
+ "gate": [
+  [
+   "G1",
+   "PASS",
+   "n = 30 >= 30.",
+   []
+  ],
+  [
+   "G2",
+   "PASS",
+   "All results within 96-100 %.",
+   []
+  ],
+  [
+   "G3",
+   "PASS",
+   "MR-bar = 0.337.",
+   []
+  ],
+  [
+   "G4",
+   "PASS",
+   "All points within I limits.",
+   []
+  ],
+  [
+   "G5",
+   "PASS",
+   "All MRs <= UCL_MR.",
+   []
+  ]
+ ],
+ "counts": {
+  "NORMAL": 12,
+  "OOT": 7,
+  "OOS": 0,
+  "OOT_AND_OOS": 1,
+  "TOTAL": 20
+ },
+ "rows": [
+  {
+   "Sample_ID": "DEMO-P01-S031",
+   "Result": 98.03,
+   "MR": 0.18000000000000682,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 98.030 is within I limits 97.120-98.912. MR 0.180 is not above UCL_MR 1.101. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "DEMO-P01-S032",
+   "Result": 97.73,
+   "MR": 0.29999999999999716,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 97.730 is within I limits 97.120-98.912. MR 0.300 is not above UCL_MR 1.101. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "DEMO-P01-S033",
+   "Result": 97.47,
+   "MR": 0.2600000000000051,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 97.470 is within I limits 97.120-98.912. MR 0.260 is not above UCL_MR 1.101. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "DEMO-P01-S034",
+   "Result": 99.46,
+   "MR": 1.9899999999999949,
+   "i_signal": true,
+   "mr_signal": true,
+   "oot": true,
+   "oos": false,
+   "category": "OOT",
+   "explanation": "Result 99.460 is above UCL_I 98.912 by 0.548. MR 1.990 is above UCL_MR 1.101 by 0.889. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "DEMO-P01-S035",
+   "Result": 97.73,
+   "MR": 1.7299999999999898,
+   "i_signal": false,
+   "mr_signal": true,
+   "oot": true,
+   "oos": false,
+   "category": "OOT",
+   "explanation": "Result 97.730 is within I limits 97.120-98.912. MR 1.730 is above UCL_MR 1.101 by 0.629. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "DEMO-P01-S036",
+   "Result": 98.39,
+   "MR": 0.6599999999999966,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 98.390 is within I limits 97.120-98.912. MR 0.660 is not above UCL_MR 1.101. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "DEMO-P01-S037",
+   "Result": 97.52,
+   "MR": 0.8700000000000045,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 97.520 is within I limits 97.120-98.912. MR 0.870 is not above UCL_MR 1.101. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "DEMO-P01-S038",
+   "Result": 96.56,
+   "MR": 0.9599999999999937,
+   "i_signal": true,
+   "mr_signal": false,
+   "oot": true,
+   "oos": false,
+   "category": "OOT",
+   "explanation": "Result 96.560 is below LCL_I 97.120 by 0.560. MR 0.960 is not above UCL_MR 1.101. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "DEMO-P01-S039",
+   "Result": 97.96,
+   "MR": 1.3999999999999915,
+   "i_signal": false,
+   "mr_signal": true,
+   "oot": true,
+   "oos": false,
+   "category": "OOT",
+   "explanation": "Result 97.960 is within I limits 97.120-98.912. MR 1.400 is above UCL_MR 1.101 by 0.299. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "DEMO-P01-S040",
+   "Result": 97.71,
+   "MR": 0.25,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 97.710 is within I limits 97.120-98.912. MR 0.250 is not above UCL_MR 1.101. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "DEMO-P01-S041",
+   "Result": 98.07,
+   "MR": 0.35999999999999943,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 98.070 is within I limits 97.120-98.912. MR 0.360 is not above UCL_MR 1.101. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "DEMO-P01-S042",
+   "Result": 95.2,
+   "MR": 2.8699999999999903,
+   "i_signal": true,
+   "mr_signal": true,
+   "oot": true,
+   "oos": true,
+   "category": "OOT_AND_OOS",
+   "explanation": "Result 95.200 is below LCL_I 97.120 by 1.920. MR 2.870 is above UCL_MR 1.101 by 1.769. Result is below LSL 96 % by 0.800 (OOS)."
+  },
+  {
+   "Sample_ID": "DEMO-P01-S043",
+   "Result": 97.37,
+   "MR": 2.1700000000000017,
+   "i_signal": false,
+   "mr_signal": true,
+   "oot": true,
+   "oos": false,
+   "category": "OOT",
+   "explanation": "Result 97.370 is within I limits 97.120-98.912. MR 2.170 is above UCL_MR 1.101 by 1.069. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "DEMO-P01-S044",
+   "Result": 98.24,
+   "MR": 0.8699999999999903,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 98.240 is within I limits 97.120-98.912. MR 0.870 is not above UCL_MR 1.101. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "DEMO-P01-S045",
+   "Result": 97.34,
+   "MR": 0.8999999999999915,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 97.340 is within I limits 97.120-98.912. MR 0.900 is not above UCL_MR 1.101. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "DEMO-P01-S046",
+   "Result": 98.69,
+   "MR": 1.3499999999999943,
+   "i_signal": false,
+   "mr_signal": true,
+   "oot": true,
+   "oos": false,
+   "category": "OOT",
+   "explanation": "Result 98.690 is within I limits 97.120-98.912. MR 1.350 is above UCL_MR 1.101 by 0.249. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "DEMO-P01-S047",
+   "Result": 97.57,
+   "MR": 1.1200000000000045,
+   "i_signal": false,
+   "mr_signal": true,
+   "oot": true,
+   "oos": false,
+   "category": "OOT",
+   "explanation": "Result 97.570 is within I limits 97.120-98.912. MR 1.120 is above UCL_MR 1.101 by 0.019. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "DEMO-P01-S048",
+   "Result": 97.89,
+   "MR": 0.3200000000000074,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 97.890 is within I limits 97.120-98.912. MR 0.320 is not above UCL_MR 1.101. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "DEMO-P01-S049",
+   "Result": 97.7,
+   "MR": 0.18999999999999773,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 97.700 is within I limits 97.120-98.912. MR 0.190 is not above UCL_MR 1.101. Within specification 96-100 %."
+  },
+  {
+   "Sample_ID": "DEMO-P01-S050",
+   "Result": 97.73,
+   "MR": 0.030000000000001137,
+   "i_signal": false,
+   "mr_signal": false,
+   "oot": false,
+   "oos": false,
+   "category": "NORMAL",
+   "explanation": "Result 97.730 is within I limits 97.120-98.912. MR 0.030 is not above UCL_MR 1.101. Within specification 96-100 %."
+  }
+ ]
+}

@@ -375,6 +375,48 @@ python -m streamlit run app.py
 - **תוויות "OOT" על הגרף** יכולות לחפוף כשנקודות קרובות.
 - **אישור המנחה:** `oot = i_signal OR mr_signal` (D-022), ואיחוד שלבים 07–08.
 
+## PHASE 08 – Premium UI/UX dashboard
+- **Date:** 2026-12-06
+- **Purpose:** להפוך את האפליקציה לדשבורד מעבדה מקצועי ואינטראקטיבי, **בלי לשנות אף תוצאה סטטיסטית**.
+- **Status:** ✅ Done (מחכה לאישור סופי של המשתמשת ושל המנחה)
+- **Git:** branch חדש `phase/08-premium-ui` נוצר מ-`phase/07-charts-app` (commit `60fdf06` של המשתמשת). לא בוצע commit, push או merge.
+
+### נתוני הרגרסיה
+- המשתמשת שלחה ערכי ייחוס (14/5/0/1, CL 98.004…) שלא התאימו ל-`Purity.xlsx` (12/7/0/1, CL 98.016…).
+- בדיקה read-only מצאה קובץ חדש בתיקייה: `QC_OOT_Demo_Purity.xlsx` (נוצר 18:31, Sample_ID `SYN-001…SYN-050`). הקוד **הקיים** נתן עליו בדיוק את ערכי הייחוס.
+- לפני כל שינוי נשמר snapshot של התוצאות (שני מערכי נתונים) ב-`tests/fixtures/*.json` (ערכים סינתטיים בלבד, בלי קובץ Excel).
+
+### Files
+| File | Change |
+|---|---|
+| `src/qc_oot_monitor/detection.py` | שדות מובנים: `i_limit_name`, `i_limit`, `i_excess`, `mr_limit`, `mr_excess`, `spec_limit_name`, `spec_limit`, `spec_excess` (תוספת בלבד; ההסבר משתמש באותם מספרים) |
+| `src/qc_oot_monitor/charts.py` | עיצוב חדש: פס בקרה, צבעי קטגוריות חדשים, תוויות, hover כהה. ה-API לא השתנה |
+| `src/qc_oot_monitor/ui/` | **חדש**: `theme.py`, `glossary.py`, `view_model.py`, `assets.py` (pure); `state.py`, `components.py`, `sections.py` (Streamlit); `styles.css`; `assets/*.svg` (לוגו ניטרלי, בקבוק, כרומטוגרמה, מולקולה) |
+| `app.py` | נכתב מחדש: סרגל צד עם העלאה, Run analysis וניווט |
+| `.streamlit/config.toml` | `[theme]` עם צבע טורקיז |
+| `.gitignore` | `assets/brand/` |
+| `tests/test_regression.py`, `tests/fixtures/*.json`, `tests/test_ui_view_model.py` | **חדש** |
+| `tests/test_app.py` | נכתב מחדש: 22 בדיקות end-to-end |
+| `tests/test_charts.py` | עודכן לצבעים ולתוויות החדשים |
+| `PLAN.md`, `README.md`, `SPEC.md` (§8, §9.2, §10), `docs/TEST_PLAN.md` | עודכנו |
+
+### Verification (actual)
+- **pytest:** `284 passed`. **Ruff:** `All checks passed!`, `46 files already formatted`. **pip check:** `No broken requirements found.`
+- **רגרסיה:** 9/9 עוברות. הגבולות, ה-gate, הספירות וכל 20 השורות (כולל טקסט ההסבר) זהים ל-snapshot.
+- **בדיקות שנכשלו בדרך (מכוון):** 4 בדיקות גרפים שבדקו את הצבעים והתוויות הישנים, ו-2 בדיקות אפליקציה שבדקו את המבנה הישן. עודכנו.
+- **שרת:** `127.0.0.1:8501` בלבד.
+- **בדפדפן** (עותק זמני של `QC_OOT_Demo_Purity.xlsx`, נמחק בסוף): ראו [[06_Test_Results#PHASE 08 – UI checks (actual)]].
+- **בעיות שנמצאו בדפדפן ותוקנו:** [[05_Errors_and_Solutions#E-007 – `st.html` מסיר תגיות `<style>`]], [[05_Errors_and_Solutions#E-008 – אייקונים מוצגים כטקסט ("play_arrow")]], כרטיס בתוך כרטיס (key של הכפתור התחיל ב-`kpi_`), שם קובץ לא קריא בסרגל, ונוסחה שהתהפכה בטקסט העברי.
+
+### Decisions
+[[03_Decision_Log#D-024 – Premium UI/UX dashboard (PHASE 08)]]
+
+### Unresolved issues
+- **הלוגו של הארגון:** לא נוסף. יש לוגו ניטרלי עד שתוסיפי קובץ מורשה ל-`assets\brand\`. צריך אישור לשימוש במותג ואישור המנחה.
+- **שני קבצים ב-`QC_DATA`:** `Purity.xlsx` (12/7/0/1) ו-`QC_OOT_Demo_Purity.xlsx` (14/5/0/1). שניהם נבדקים ברגרסיה.
+- **מבנה CSS:** חלק מהעיצוב תלוי במבנה הפנימי של Streamlit 1.68, ועדכון גרסה בעתיד עלול לשנות אותו.
+- **אישור המנחה** ל-D-022 (MR = OOT) ול-D-024.
+
 ---
 
 ## תבנית לשלב חדש (Phase template)

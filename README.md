@@ -101,6 +101,7 @@ QC-OOT-Monitor/
 ├── app.py                # Streamlit app (UI only)
 ├── .streamlit/config.toml # local-only binding, no telemetry, no auto-refresh
 ├── src/qc_oot_monitor/   # config, data_loader, validation, spc, detection, charts, analysis
+│   └── ui/               # dashboard: theme, glossary, view_model, components, sections, CSS, SVG
 ├── tests/                # pytest tests
 ├── scripts/              # generate_demo_data.py (synthetic data generator)
 ├── docs/                 # Obsidian vault: documentation (Hebrew), incl. TEST_PLAN.md
@@ -183,6 +184,24 @@ python -m streamlit run app.py
   `%USERPROFILE%\QC_DATA\DEMO-P01\Purity.xlsx`), then press **Run analysis**.
 - The file is read in memory and never saved. Nothing refreshes automatically.
 - **Stop the app:** press **Ctrl+C** in the CMD window (close the browser tab as well).
+
+### 7. Dashboard tour (Phase 08)
+
+| Section | What you can do |
+|---|---|
+| Overview | KPI cards (click → filtered results), critical alerts, quick navigation |
+| Data Upload | File summary, validation errors with row numbers, data preview |
+| Baseline & Control Limits | Gate G1–G5, frozen CL / LCL_I / UCL_I / MR-bar / UCL_MR |
+| Monitoring Dashboard | All alert cards: sample, result, exceeded limit, deviation, reason, **View details** |
+| Individuals / Moving Range Chart | Click or box-select points to see sample details; reading guide (EN/HE) |
+| Deviation Investigation | Classification filter, Sample ID search, signal columns, reasons |
+| Statistical Knowledge Center | Bilingual glossary (15 terms) and formulas |
+| About the Project | Purpose, scope, privacy, architecture |
+
+**Optional logo.** To show an authorised organisation logo, place it at
+`assets\brand\logo.svg` or `assets\brand\logo.png` in the project folder. This folder is
+excluded from Git. Without it, a neutral placeholder is shown. The app always states that it is
+an educational prototype with synthetic data, educational QC laboratory prototype — synthetic data only.
 
 ---
 

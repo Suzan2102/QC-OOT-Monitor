@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 140" role="img" aria-label="Molecular structure">
+  <title>Molecular structure</title>
+  <style>
+    .float { animation: float 9s ease-in-out infinite; transform-origin: 80px 70px; }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(4deg); } }
+    @media (prefers-reduced-motion: reduce) { .float { animation: none; } }
+  </style>
+  <g class="float" stroke="#99F6E4" stroke-width="2.5" fill="none" stroke-linejoin="round">
+    <path d="M60 40 L84 26 L108 40 L108 68 L84 82 L60 68 Z"/>
+    <path d="M66 44 L84 34 L102 44 M102 64 L84 74 L66 64"/>
+    <path d="M108 40 L132 26 M84 82 L84 108 M60 40 L36 26 M84 108 L60 122 M84 108 L108 122"/>
+    <g fill="#14B8A6" stroke="none">
+      <circle cx="132" cy="26" r="6"/><circle cx="36" cy="26" r="6"/>
+      <circle cx="60" cy="122" r="6"/><circle cx="108" cy="122" r="6"/>
+    </g>
+    <circle cx="84" cy="108" r="7" fill="#F1F5F9" stroke="none"/>
+  </g>
+</svg>

@@ -152,8 +152,26 @@ Stop: **Ctrl+C** in the CMD window.
 
 ---
 
-## Phase 08 – Reserved
-Reserved for the next phase of the guide (to be defined).
+## Phase 08 – Premium UI/UX dashboard ✅ Done (pending instructor review)
+**Objective:** A professional, interactive laboratory dashboard **without changing any statistical result** (D-024).
+- [x] Regression snapshot taken **before** any change (commit `60fdf06`) for two synthetic datasets; `tests/test_regression.py` compares limits, gate, counts and all 20 rows exactly
+- [x] `detection.py`: structured deviation fields (`i_limit_name`, `i_limit`, `i_excess`, `mr_limit`, `mr_excess`, `spec_limit_name`, `spec_limit`, `spec_excess`), additive only
+- [x] `src/qc_oot_monitor/ui/`: `theme`, `glossary` (EN/HE), `view_model`, `assets` (pure) and `components`, `sections`, `state` (Streamlit), `styles.css`, local SVG assets
+- [x] Sidebar navigation (9 sections), clickable KPI cards → filtered Deviation Investigation, animated counters, alert cards with exceeded limit and deviation, slow pulse for critical alerts, reduced-motion support
+- [x] Chart point selection → sample details; bilingual tooltips; Statistical Knowledge Center
+- [x] Optional local brand logo `assets/brand/logo.svg|png` (ignored by Git); neutral placeholder by default
+- [x] Tests: `test_regression.py`, `test_ui_view_model.py`, `test_app.py` (end-to-end AppTest), updated `test_charts.py`; manual browser check
+
+```cmd
+python -m pytest -v
+python -m ruff check .
+python -m ruff format --check .
+python -m pip check
+python -m streamlit run app.py
+```
+
+**Acceptance:** all tests pass; reference values unchanged (30/20, 14/5/0/1, CL 98.004, LCL_I 97.696, UCL_I 98.311, MR-bar 0.116, UCL_MR 0.377).
+**Git checkpoint:** Branch `phase/08-premium-ui` (from `phase/07-charts-app`, commit `60fdf06`). Commit (by the user) `Phase 08: premium UI/UX dashboard`.
 
 ---
 

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 110" role="img" aria-label="Chromatogram">
+  <title>Chromatogram</title>
+  <style>
+    .trace { stroke-dasharray: 700; stroke-dashoffset: 700; animation: draw 3.5s ease-out forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) { .trace { animation: none; stroke-dashoffset: 0; } }
+  </style>
+  <line x1="8" y1="96" x2="312" y2="96" stroke="#94A3B8" stroke-width="1.5"/>
+  <line x1="8" y1="8" x2="8" y2="96" stroke="#94A3B8" stroke-width="1.5"/>
+  <path class="trace" d="M8 94 L40 93 Q52 93 56 70 Q60 40 64 70 Q68 93 80 93 L120 92 Q132 92 138 30 Q142 6 146 30 Q152 92 164 92 L200 93 Q210 93 214 78 Q218 64 222 78 Q226 93 236 93 L262 93 Q270 93 273 56 Q276 34 279 56 Q282 93 292 93 L312 94" fill="none" stroke="#5EEAD4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

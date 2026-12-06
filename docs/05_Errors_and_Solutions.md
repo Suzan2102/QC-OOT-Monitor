@@ -107,6 +107,26 @@ updated: 2026-12-05
 - **Prevention:** הודעות למשתמש ב-ASCII. מונחים מתמטיים יוצגו ב-UI בעיצוב מתאים.
 - **Status:** ✅ Resolved
 
+## E-007 – `st.html` מסיר תגיות `<style>`
+- **Date:** 2026-12-06
+- **Phase:** [[01_Development_Log#PHASE 08 – Premium UI/UX dashboard]]
+- **Severity:** Medium (העיצוב לא נטען)
+- **Symptom:** בדפדפן הופיע מראה ברירת המחדל של Streamlit, והלוגו היה ענק. בדיקת JavaScript: `ourStyles: 0`, כלומר אין `<style>` בדף.
+- **Root cause:** `st.html` מנקה (sanitizes) את ה-HTML ומסיר תגיות `<style>`.
+- **Solution:** טעינת קובץ ה-CSS הקבוע דרך `st.markdown(..., unsafe_allow_html=True)`. תוכן מהקובץ שמועלה ממשיך לעבור escaping.
+- **Verification:** העיצוב נטען בדפדפן. בדיקות AppTest עוברות.
+- **Status:** ✅ Resolved
+
+## E-008 – אייקונים מוצגים כטקסט ("play_arrow")
+- **Date:** 2026-12-06
+- **Phase:** [[01_Development_Log#PHASE 08 – Premium UI/UX dashboard]]
+- **Severity:** Low
+- **Symptom:** במקום אייקונים הופיעו מילים כמו `play_arrow`, `straighten`, `upload`.
+- **Root cause:** כלל CSS שהחיל את הגופן על כל אלמנט עם class `st-*` דרס גם את גופן האייקונים (Material Symbols).
+- **Solution:** הגופן מוחל רק על מיכלי האפליקציה, ונוסף כלל ששומר `Material Symbols Rounded` על `stIconMaterial`.
+- **Verification:** האייקונים מוצגים נכון בדפדפן.
+- **Status:** ✅ Resolved
+
 ---
 
 ## תבנית לשגיאה חדשה (Error template)

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" role="img" aria-label="Laboratory flask">
+  <title>Laboratory flask</title>
+  <style>
+    .bubble { fill: #CCFBF1; opacity: 0; animation: rise 6s ease-in infinite; }
+    .b2 { animation-delay: 2s; } .b3 { animation-delay: 4s; }
+    @keyframes rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(-46px); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .bubble { animation: none; opacity: .6; } }
+  </style>
+  <defs>
+    <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#0F766E"/>
+    </linearGradient>
+  </defs>
+  <path d="M46 8 H74 M50 8 V50 L18 118 Q14 130 28 130 H92 Q106 130 102 118 L70 50 V8" fill="none" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M33 92 H87 L100 119 Q103 126 92 126 H28 Q17 126 20 119 Z" fill="url(#liquid)" opacity=".9"/>
+  <circle class="bubble" cx="52" cy="112" r="4"/>
+  <circle class="bubble b2" cx="66" cy="116" r="3"/>
+  <circle class="bubble b3" cx="76" cy="110" r="3.5"/>
+</svg>

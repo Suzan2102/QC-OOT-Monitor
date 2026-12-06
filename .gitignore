@@ -38,3 +38,6 @@ secrets/
 # Test coverage output
 .coverage
 htmlcov/
+
+# Official brand assets (e.g. an organisation logo) are supplied locally only and never committed (D-024)
+assets/brand/
