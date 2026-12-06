@@ -115,7 +115,7 @@ def test_result_outside_0_100_is_rejected(bad):
     rows = valid_rows()
     rows[1][RESULT] = bad
     issues = only(issues_for(rows), "V07")
-    assert "within 0–100" in issues[0].message and issues[0].rows == (3,)
+    assert "within 0-100" in issues[0].message and issues[0].rows == (3,)
 
 
 @pytest.mark.parametrize("edge", [0, 0.0, 100, 100.0])
@@ -260,3 +260,11 @@ def test_generator_dataset_passes_validation():
     buffer = io.BytesIO()
     data.to_excel(buffer, sheet_name="QC_RESULTS", index=False)
     assert validate(load_workbook(buffer.getvalue())) == []
+
+
+def test_validation_messages_are_plain_ascii_for_the_windows_console():
+    rows = valid_rows(29, 0)
+    rows[0][RESULT] = 150.0
+    rows[1][DATE] = "bad"
+    for issue in issues_for(rows, lsl=-1.0):
+        str(issue).encode("ascii")

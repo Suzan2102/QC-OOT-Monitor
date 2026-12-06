@@ -82,24 +82,32 @@ updated: 2026-12-05
 | T-LOAD-05 | טעינה לא כותבת לדיסק | התיקייה הנוכחית נשארת ריקה | AC-09 | ✅ |
 | T-CFG-01 | קבועים לפי SPEC §4, ואין נתיב נתונים ב-`config.py` | עובר | AC-09 | ✅ |
 
-## 5. SPC calculations and baseline gate (PHASE 05)
+## 5. SPC calculations and baseline gate (PHASE 05) – מומש
+הקובץ: `tests/test_statistics.py` (38 בדיקות). ערכי הייחוס חושבו ביד ומופיעים בהערות שבקובץ.
 
-| ID | Test | Expected | AC |
-|---|---|---|---|
-| T-SPC-01 | Moving ranges לסדרה ידועה | ערכים לפי חישוב ידני | AC-04 |
-| T-SPC-02 | $\bar{x}$, $\overline{MR}$, I limits | ±1e-9 מול חישוב ידני | AC-04 |
-| T-SPC-03 | MR limits | $UCL_{MR}=3.267\overline{MR}$, $LCL_{MR}=0$ | AC-04 |
-| T-SPC-04 | הוספת שורות monitoring | הגבולות **לא** משתנים | AC-07 |
-| T-SPC-05 | MR של נקודת ה-monitoring הראשונה | מחושב מול נקודת ה-baseline האחרונה | AC-04 |
-| T-GATE-01 | baseline תקין | ה-gate עובר | AC-05 |
-| T-GATE-02 | G1: 29 תצפיות | נכשל + הסבר | AC-05 |
-| T-GATE-03 | G2: נקודת baseline מתחת ל-LSL | נכשל + Sample_ID | AC-05 |
-| T-GATE-04 | G2: נקודה בדיוק על LSL | עובר (בתוך ה-Spec) | AC-05 |
-| T-GATE-05 | G3: כל הערכים זהים ($\overline{MR}=0$) | נכשל. G4 ו-G5 "not evaluated" | AC-05 |
-| T-GATE-06 | G4: נקודת baseline מחוץ לגבולות ה-I | נכשל + Sample_ID | AC-05 |
-| T-GATE-07 | G5: MR של baseline מעל $UCL_{MR}$ | נכשל + Sample_ID | AC-05 |
-| T-GATE-08 | כמה תנאים נכשלים יחד | כל הכשלונות מדווחים | AC-05 |
-| T-GATE-09 | אחרי gate שנכשל | ה-DataFrame של ה-baseline לא שונה ואף שורה לא הוסרה | AC-06 |
+| ID | Test | Expected | AC | Status |
+|---|---|---|---|---|
+| T-SPC-01 | Moving ranges ל-10, 12, 11, 15, 13 | 2, 1, 4, 2 (n − 1 ערכים) | AC-04 | ✅ |
+| T-SPC-02 | $\bar{x}$, $\overline{MR}$, I limits (סדרה A, סדרה B) | 12.2 / 2.25 / 18.185 / 6.215; 98.0 / 0.2 / 98.532 / 97.468 (±1e-9) | AC-04 | ✅ |
+| T-SPC-03 | MR limits | 7.35075 ו-0.6534; $LCL_{MR}=0$ | AC-04 | ✅ |
+| T-SPC-04 | הוספת שורות monitoring (כולל קיצוניות); ניסיון לשנות `ImrLimits` | הגבולות זהים; `FrozenInstanceError` | AC-07 | ✅ |
+| T-SPC-05 | MR של נקודת ה-monitoring הראשונה | 13 → 16, 15: MR = 3, 1 | AC-04 | ✅ |
+| T-SPC-06 | $\overline{MR}$ מחולק ב-n − 1 | 1, 3 → 2.0 (לא 1.0) | AC-04 | ✅ |
+| T-SPC-07 | דיוק מלא | 0.1, 0.2, 0.4 → mean = 0.7/3, לא מעוגל | AC-04 | ✅ |
+| T-SPC-08 | השוואה ל-oracle העצמאי של ה-generator | זהה (±1e-9); 97.1199 / 98.0160 / 98.9121 / 1.1006 | AC-04 | ✅ |
+| T-SPC-09 | נוסחה מול מדיניות | 5 ערכים: הנוסחה עובדת, ה-gate נכשל ב-G1 | AC-05 | ✅ |
+| T-SPC-10 | אין "תיקון" לגבולות | 96.5/99.5: UCL 105.98, LCL 90.02 | AC-04 | ✅ |
+| T-GATE-01 | baseline תקין | עובר, והגבולות משוחררים | AC-05 | ✅ |
+| T-GATE-02 | G1: 29 תצפיות | רק G1 נכשל; אין גבולות | AC-05 | ✅ |
+| T-GATE-03 | G2: נקודות מתחת ל-LSL | רק G2 נכשל + Sample_IDs | AC-05 | ✅ |
+| T-GATE-04 | G2: נקודה בדיוק על LSL/USL | עובר | AC-05 | ✅ |
+| T-GATE-05 | G3: כל הערכים זהים | נכשל. G4 ו-G5 "NOT_EVALUATED" | AC-05 | ✅ |
+| T-GATE-06 | G4: מגמה ($97 + 0.1i$) | רק G4 נכשל + Sample_IDs | AC-05 | ✅ |
+| T-GATE-07 | G5: קפיצה אחת של 0.40 > 0.394 | רק G5 נכשל, `S16` | AC-05 | ✅ |
+| T-GATE-08 | כמה תנאים נכשלים יחד | G1, G2, G4 מדווחים יחד | AC-05 | ✅ |
+| T-GATE-09 | אחרי gate שנכשל | ה-DataFrame והמערך לא השתנו | AC-06 | ✅ |
+| T-GATE-10 | 0 או 1 ערכים | G1 ו-G3 נכשלים, G4 "NOT_EVALUATED" | AC-05 | ✅ |
+| T-GATE-11 | הודעות | ASCII בלבד (מודפסות ב-CMD) | AC-05 | ✅ |
 
 ## 6. Detection (PHASE 06)
 
@@ -150,10 +158,10 @@ updated: 2026-12-05
 | AC-01 | T-GEN-01…08, M-07 | ✅ T-GEN (Phase 03) · 🔲 M-07 |
 | AC-02 | T-GEN-09 | ✅ (Phase 03) |
 | AC-03 | T-VAL-01…16, T-LOAD-01…05, M-05 | ✅ unit tests (M-05 in Phase 08) |
-| AC-04 | T-SPC-01/02/03/05 | 🔲 |
-| AC-05 | T-GATE-01…08, T-DET-07, M-04 | 🔲 |
-| AC-06 | T-GATE-09 | 🔲 |
-| AC-07 | T-SPC-04 | 🔲 |
+| AC-04 | T-SPC-01…03, 05…08, 10 | ✅ |
+| AC-05 | T-GATE-01…08, 10, 11, T-SPC-09, T-DET-07, M-04 | ✅ T-GATE · 🔲 T-DET-07, M-04 |
+| AC-06 | T-GATE-09 | ✅ |
+| AC-07 | T-SPC-04 | ✅ |
 | AC-08 | T-DET-01…06/08, M-03 | 🔲 |
 | AC-09 | M-01, M-02, M-06 | 🔲 |
 | AC-10 | Quality gate | 🔲 |

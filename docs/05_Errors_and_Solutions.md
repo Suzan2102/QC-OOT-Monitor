@@ -91,6 +91,22 @@ updated: 2026-12-05
 - **Prevention:** לקרוא נתונים "כמו שהם" ולתת ל-validation להחליט.
 - **Status:** ✅ Resolved
 
+## E-006 – הודעות עם תווים מיוחדים קורסות בקונסול של Windows
+- **Date:** 2026-12-06
+- **Phase:** [[01_Development_Log#PHASE 05 – SPC calculations & baseline gate]]
+- **Severity:** Medium
+- **Environment:** Windows 11 · קונסול עם קידוד cp1255 · Python 3.12
+- **Error message:**
+  ```text
+  UnicodeEncodeError: 'charmap' codec can't encode character '\u2265' in position 7
+  ```
+- **Symptom:** הדפסה של הודעת G1 (`n = 30 ≥ 30`) קרסה. כל הבדיקות עברו, כי הן לא מדפיסות לקונסול.
+- **Root cause:** הקונסול של Windows משתמש בקידוד cp1255, שאין בו את התווים `≥`, `≤`, `MR̄`, `–` ו-`→`.
+- **Solution:** הודעות למשתמש ב-`spc.py`, `validation.py`, `config.py` ו-`data_loader.py` נכתבות ב-ASCII בלבד (`>=`, `<=`, `MR-bar`, `-`). ההערות וה-docstrings לא שונו.
+- **Verification:** שתי בדיקות חדשות (`.encode("ascii")`) ל-gate ול-validation. ההדפסה על הקובץ האמיתי עבדה. `158 passed`.
+- **Prevention:** הודעות למשתמש ב-ASCII. מונחים מתמטיים יוצגו ב-UI בעיצוב מתאים.
+- **Status:** ✅ Resolved
+
 ---
 
 ## תבנית לשגיאה חדשה (Error template)

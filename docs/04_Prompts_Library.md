@@ -76,6 +76,12 @@ updated: 2026-12-05
 - **Result:** ראו [[01_Development_Log#PHASE 04 – Configuration, loading & validation]].
 - **Lessons learned:** בדיקה שמכניסה כמה שגיאות יחד (T-VAL-13) מצאה המרה שקטה של pandas. בדיקה על הקובץ האמיתי מצאה שהוא נערך ידנית. שווה לבדוק גם את "הדרך המאושרת" וגם את הקובץ שבאמת קיים.
 
+## P-011 – PHASE 05: SPC calculations & baseline gate
+- **Phase:** [[01_Development_Log#PHASE 05 – SPC calculations & baseline gate]]
+- **Prompt (summary):** ממש `spc.py` עם פונקציות pure ו-typed: ממוצע, MR עוקבים, $\overline{MR}$ בלי ה-MR הראשון, גבולות I ו-MR. ה-MR הראשון של ה-monitoring מול ה-baseline האחרון. להקפיא גבולות לפני ה-monitoring. לחסום ניתוח כשיש OOS ב-baseline, אותות I/MR, $\overline{MR}=0$ או מעט נתונים. בלי מחיקת נקודות ובלי "תיקון" ל-Spec. דיוק מלא, עיגול רק לתצוגה. בדיקות עם ערכי ייחוס שחושבו ביד, והוכחה שה-monitoring לא משנה גבולות. להפריד נוסחה ממדיניות. הקובץ `tests/test_statistics.py`.
+- **Result:** ראו [[01_Development_Log#PHASE 05 – SPC calculations & baseline gate]].
+- **Lessons learned:** הרצה של הקוד על הקובץ האמיתי **בקונסול** מצאה בעיה שהבדיקות לא מצאו (תווים מיוחדים). כדאי לבדוק גם איך התוצאה **מוצגת**, לא רק אם היא נכונה.
+
 ---
 
 ## תבנית לפרומפט חדש (Prompt template)

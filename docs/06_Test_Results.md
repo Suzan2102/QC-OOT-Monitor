@@ -11,7 +11,7 @@ updated: 2026-12-05
 חזרה ל-[[00_Project_Overview]] · שיטות: [[07_Statistical_Methods]] · יומן: [[01_Development_Log]].
 
 > [!info] מצב נוכחי
-> הורצו smoke tests של הסביבה, בדיקות של ה-generator (PHASE 03) ובדיקות של `config`, `data_loader` ו-`validation` (PHASE 04). עדיין אין `spc.py` או `detection.py`.
+> הורצו smoke tests של הסביבה, בדיקות של ה-generator (PHASE 03) בדיקות של `config`, `data_loader` ו-`validation` (PHASE 04), ובדיקות של `spc.py` (PHASE 05). עדיין אין `detection.py`.
 
 ## בדיקות סביבה (Environment checks)
 
@@ -31,6 +31,8 @@ updated: 2026-12-05
 | 2026-12-05 | 03 | `python -m pytest -v` | 35 | 0 | 6 environment + 29 generator (`tests/test_generate_demo_data.py`), כולל OOS only ייעודי. 3.70s |
 | 2026-12-06 | 04 (first run) | `python -m pytest -q` | 113 | 1 | ❌ T-VAL-13: `n/a` הפך לערך חסר ([[05_Errors_and_Solutions#E-005 – pandas הופך טקסט כמו "n/a" לערך חסר]]) |
 | 2026-12-06 | 04 (after fix) | `python -m pytest -q` | 119 | 0 | 6 env + 29 generator + 18 config + 20 loader + 46 validation |
+| 2026-12-06 | 05 | `python -m pytest tests/test_statistics.py -q` | 37 | 0 | עבר בהרצה הראשונה. 0.90s |
+| 2026-12-06 | 05 (final) | `python -m pytest -q` | 158 | 0 | 6 env + 29 generator + 18 config + 20 loader + 47 validation + 38 statistics |
 
 ## Lint & format (Ruff)
 
@@ -48,6 +50,8 @@ updated: 2026-12-05
 | 2026-12-06 | 04 (first run) | `python -m ruff check .` | ❌ 2× B905 (`zip()` בלי `strict=`), 2× I001 (סדר imports) |
 | 2026-12-06 | 04 (after fix) | `python -m ruff check .` | `All checks passed!` |
 | 2026-12-06 | 04 (after fix) | `python -m ruff format --check .` | `26 files already formatted` |
+| 2026-12-06 | 05 | `python -m ruff check .` | `All checks passed!` |
+| 2026-12-06 | 05 | `python -m ruff format --check .` | `28 files already formatted` |
 
 ## PHASE 03 – generator execution (actual)
 
@@ -67,6 +71,15 @@ updated: 2026-12-05
 | השוואה ל-generator | `build_dataset()` מול הקובץ | 5 עמודות זהות; `Product` שונה ב-50 שורות. הקובץ נערך ידנית (09:58, 10,280 bytes) |
 | יצירה מחדש | `generate_demo_data.py --output ... --overwrite` | exit 0. `G1-G5 PASS; workbook re-read and verified`. 6,595 / 4,187 bytes |
 | Validation אחרי יצירה מחדש | `validate(load_workbook(...))` | ✅ **0 issues**. 50 שורות, `Product` = `DEMO-P01` |
+
+## PHASE 05 – SPC on the external workbook (actual)
+| Check | Result |
+|---|---|
+| Validation | 0 issues |
+| Gate | G1 `n = 30 >= 30` · G2 `All results within 96-100 %` · G3 `MR-bar = 0.33689655172413635` · G4 PASS · G5 PASS |
+| Limits | `mean=98.0160 MRbar=0.3369 LCL_I=97.1199 UCL_I=98.9121 UCL_MR=1.1006`, זהה ל-manifest |
+| Monitoring MR > UCL_MR | שורות 4, 5, 9, 12, 13, 16, 17 (MR16 = 1.35), זהה ל-manifest |
+| הדפסה ראשונה | ❌ `UnicodeEncodeError` (E-006). אחרי התיקון ✅ |
 
 ## Documentation checks (PHASE 02)
 

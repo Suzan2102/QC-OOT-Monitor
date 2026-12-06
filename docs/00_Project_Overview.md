@@ -53,7 +53,7 @@ QC-OOT-Monitor/
 ├── CLAUDE.md             # permanent project rules
 ├── PLAN.md               # 9 development phases
 ├── SPEC.md               # functional & technical specification
-├── src/qc_oot_monitor/   # config, data_loader, validation (Phase 04)
+├── src/qc_oot_monitor/   # config, data_loader, validation (04), spc (05)
 ├── tests/                # pytest tests
 ├── scripts/              # generate_demo_data.py (Phase 03)
 ├── docs/                 # Obsidian vault (this folder)
@@ -97,7 +97,12 @@ QC-OOT-Monitor/
 - [x] 119 בדיקות pytest עוברות ([[06_Test_Results]])
 - [ ] סקירה ואישור של המנחה
 
-- [ ] PHASE 05 – SPC calculations & baseline gate
+### PHASE 05 – SPC calculations & baseline gate ✅
+- [x] `spc.py`: נוסחאות I-MR (נפרדות מהמדיניות) ו-gate G1–G5
+- [x] גבולות קפואים (`ImrLimits`), שמשוחררים רק כש-gate עבר; בלי מחיקת נקודות ובלי "תיקון" ל-Spec
+- [x] `tests/test_statistics.py`: 38 בדיקות עם ערכים שחושבו ביד; סה"כ 158 עוברות ([[06_Test_Results]])
+- [ ] סקירה ואישור של המנחה
+
 - [ ] PHASE 06 – Independent OOT/OOS detection
 - [ ] PHASE 07 – Charts
 - [ ] PHASE 08 – Streamlit app

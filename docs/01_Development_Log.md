@@ -247,6 +247,48 @@ git status
 - **תאריכים כטקסט נדחים:** רק תא שמעוצב כ-Date ב-Excel מתקבל. זה מכוון (אין המרה שקטה), אבל כדאי שהמנחה יאשר.
 - **אישור המנחה:** חריגת MR ב-monitoring (משלב 03) עדיין פתוחה.
 
+## PHASE 05 – SPC calculations & baseline gate
+- **Date:** 2026-12-06
+- **Purpose:** לחשב את גבולות ה-I-MR מה-baseline בלבד, ולהפעיל את ה-gate G1–G5 שמחליט אם מותר לנתח את ה-monitoring. אין detection ואין UI בשלב הזה.
+- **Status:** ✅ Done (מחכה לסקירה של המנחה)
+- **Git:** branch חדש `phase/05-spc-gate` נוצר מ-`dev`. לא בוצע commit, push או merge.
+
+### Files
+| File | Change |
+|---|---|
+| `src/qc_oot_monitor/spc.py` | **חדש**: `moving_ranges`, `compute_imr_limits`, `monitoring_moving_ranges` (נוסחאות); `evaluate_baseline_gate`, `evaluate_baseline` (מדיניות); `split_phases`; `ImrLimits`, `GateCondition`, `GateResult`, `Status` |
+| `src/qc_oot_monitor/config.py` | `DISPLAY_DECIMALS = 3`; הודעה ב-ASCII |
+| `src/qc_oot_monitor/data_loader.py`, `validation.py` | הודעות למשתמש ב-ASCII בלבד ([[05_Errors_and_Solutions#E-006 – הודעות עם תווים מיוחדים קורסות בקונסול של Windows]]) |
+| `tests/test_statistics.py` | **חדש**: 38 בדיקות |
+| `tests/test_config.py`, `test_validation.py` | התאמה ל-ASCII ובדיקת ASCII אחת חדשה |
+| `SPEC.md` | §6 (מימוש, נוסחה מול מדיניות, אין "תיקון"), §7.3 |
+| `PLAN.md`, `docs/TEST_PLAN.md` | שלב 05 ✅; T-SPC-01…10, T-GATE-01…11; traceability AC-04…AC-07 |
+| `docs/00`–`07` | עודכנו |
+
+### Commands (Windows CMD)
+```cmd
+git switch -c phase/05-spc-gate
+python -m pytest tests\test_statistics.py -v
+python -m pytest -v
+python -m ruff check .
+python -m ruff format --check .
+```
+
+### Verification (actual)
+- **`tests/test_statistics.py`:** `37 passed` כבר בהרצה הראשונה. אחרי שנוספה בדיקת ASCII: 38.
+- **כל הבדיקות:** `158 passed` (6 env + 29 generator + 18 config + 20 loader + 47 validation + 38 statistics).
+- **Ruff:** `All checks passed!`, `28 files already formatted`.
+- **הקובץ החיצוני** (נקרא לזיכרון בלבד): validation 0 שגיאות → G1–G5 כולם PASS. `n=30 mean=98.0160 MRbar=0.3369 LCL_I=97.1199 UCL_I=98.9121 UCL_MR=1.1006`, זהה ל-manifest. אותות MR ב-monitoring בשורות 4, 5, 9, 12, 13, 16, 17 (MR16 = 1.35), זהה ל-manifest.
+- **שגיאה שנמצאה:** ההדפסה של הודעות ה-gate בקונסול קרסה (`UnicodeEncodeError`, cp1255), ראו E-006.
+
+### Decisions
+[[03_Decision_Log#D-021 – מימוש SPC וה-gate (PHASE 05)]]
+
+### Unresolved issues
+- **G5 ו-MR carry-over ב-baseline:** קפיצה בודדת יוצרת לפעמים שני MR גבוהים. ה-gate מסמן כל MR שמעל הגבול, ולא "מבין" שמדובר באותה קפיצה. זה תואם ל-SPEC.
+- **אישור המנחה:** חריגת MR ב-monitoring היא להצגה בלבד (נשאר פתוח משלב 03).
+- **הודעות ה-gate מציגות ערכים בדיוק מלא** (למשל `MR-bar = 0.33689655172413635`). העיגול לתצוגה ייעשה ב-UI (שלב 08).
+
 ---
 
 ## תבנית לשלב חדש (Phase template)

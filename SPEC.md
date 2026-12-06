@@ -140,7 +140,22 @@ The baseline is accepted **only if all** of these conditions pass:
   condition and the Sample_IDs involved.
 - Abnormal baseline observations are **never** removed or changed automatically. Correcting the
   baseline is a manual decision made outside the app.
-- When G3 fails, G4 and G5 are reported as "not evaluated", because the limits cannot be computed.
+- When G3 fails, or there are fewer than 2 baseline values, G4 and G5 are reported as
+  "not evaluated", because the limits cannot be computed.
+- The limits are released (frozen) **only** when all five conditions pass. Without them,
+  monitoring cannot be analysed.
+- Control limits are **never clamped** to the specification or to 0–100.
+
+**Implementation (`spc.py`, Phase 05).** The formulas and the policy are separate:
+
+| Level | Function | Role |
+|---|---|---|
+| Formulas | `moving_ranges`, `compute_imr_limits`, `monitoring_moving_ranges` | Arithmetic only. No minimum-30 rule and no spec. `compute_imr_limits` needs ≥ 2 values and returns a frozen `ImrLimits` |
+| Policy | `evaluate_baseline_gate`, `evaluate_baseline` | G1–G5, each PASS / FAIL / NOT_EVALUATED with a message and the Sample_IDs. Returns `GateResult` (limits only if passed) |
+| Helper | `split_phases` | Baseline and monitoring rows in file order, without sorting or modifying the input |
+
+For G5, the Sample_ID listed is the **second** point of each jump (MR_i belongs to point i).
+User-facing messages are plain ASCII (for example `>=`, `MR-bar`) so they print in the Windows console.
 - A value exactly on a limit counts as **within** that limit.
 
 ## 7. Statistical method
@@ -165,7 +180,9 @@ Here $2.66 = 3/d_2$ and $3.267 = D_4$, with $d_2 = 1.128$ for moving ranges of 2
   $MR = |x_{first\ monitoring} - x_{last\ baseline}|$.
 
 ### 7.3 Numerical rules
-- Calculations use full floating-point precision. Values are rounded only for display (3 decimals).
+- Calculations use full floating-point precision. Values are rounded only for display
+  (`config.DISPLAY_DECIMALS = 3`).
+- The constants are exactly 2.66 and 3.267 (not $3/1.128 = 2.6596…$).
 - The results are deterministic: the same file always gives the same limits, gate result and flags.
 
 ## 8. OOT and OOS detection (`detection.py`)

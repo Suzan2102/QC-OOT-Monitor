@@ -50,6 +50,9 @@ PHASES: tuple[str, ...] = (PHASE_BASELINE, PHASE_MONITORING)
 I_FACTOR = 2.66  # 3 / d2, with d2 = 1.128
 MR_FACTOR = 3.267  # D4
 
+# --- Display -------------------------------------------------------------------------
+DISPLAY_DECIMALS = 3  # values are rounded only when shown, never in calculations
+
 
 def _is_real_number(value: object) -> bool:
     """True for int/float values (NumPy included), but not for bool."""
@@ -74,7 +77,7 @@ def check_spec_config(
             limits_ok = False
         elif not RESULT_MIN <= float(value) <= RESULT_MAX:
             errors.append(
-                f"{name} must be within {RESULT_MIN:g}–{RESULT_MAX:g} {UNIT}, got {value!r}."
+                f"{name} must be within {RESULT_MIN:g}-{RESULT_MAX:g} {UNIT}, got {value!r}."
             )
             limits_ok = False
     if limits_ok and not float(lsl) < float(usl):  # type: ignore[arg-type]

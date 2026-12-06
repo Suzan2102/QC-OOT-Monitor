@@ -58,7 +58,7 @@ def load_workbook(source: bytes | bytearray | BinaryIO) -> pd.DataFrame:
     if not raw.startswith(_XLSX_SIGNATURE):
         raise DataLoadError(
             "The uploaded file is not an Excel .xlsx workbook. "
-            "Open it in Excel and use 'Save As' → 'Excel Workbook (*.xlsx)'."
+            "Open it in Excel and use 'Save As' > 'Excel Workbook (*.xlsx)'."
         )
     try:
         workbook = pd.ExcelFile(io.BytesIO(raw), engine="openpyxl")

@@ -240,7 +240,7 @@ def _check_results(values: list[object]) -> list[ValidationIssue]:
         issues.append(
             ValidationIssue(
                 "V07",
-                f"'{config.COL_RESULT}' must be within {config.RESULT_MIN:g}–"
+                f"'{config.COL_RESULT}' must be within {config.RESULT_MIN:g}-"
                 f"{config.RESULT_MAX:g} {config.UNIT} at {_format_rows(out_of_range)}.",
                 tuple(out_of_range),
             )

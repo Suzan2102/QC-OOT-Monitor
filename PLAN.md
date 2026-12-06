@@ -101,15 +101,20 @@ To regenerate on purpose: add `--overwrite` (close the file in Excel first).
 
 ---
 
-## Phase 05 – SPC calculations and baseline acceptance gate
+## Phase 05 – SPC calculations and baseline acceptance gate ✅ Done (pending instructor review)
 **Objective:** I-MR formulas, frozen limits and the gate G1–G5 (SPEC §6–7).
-- [ ] `spc.py`: moving ranges, $\bar{x}$, $\overline{MR}$, I/MR limits, and a gate result with the reason for each condition
-- [ ] Limits are calculated from the baseline only and are frozen
-- [ ] Baseline rows are never removed
-- [ ] Tests against hand-calculated values, and a separate failure test for each gate condition (TEST_PLAN §5)
+- [x] `spc.py`: moving ranges, $\bar{x}$, $\overline{MR}$, I/MR limits, and a gate result with the reason for each condition
+- [x] Formulas (`compute_imr_limits`) are separate from the minimum-30 policy (`evaluate_baseline_gate`)
+- [x] Limits are calculated from the baseline only, frozen (`ImrLimits`, frozen dataclass), and released only when the gate passes
+- [x] Baseline rows are never removed, and limits are never clamped to the spec
+- [x] Tests in `tests/test_statistics.py`: hand-calculated values, a separate failure test for each gate condition, and proof that monitoring cannot change the limits (TEST_PLAN §5)
+
+```cmd
+python -m pytest tests	est_statistics.py -v
+```
 
 **Acceptance:** AC-04, AC-05, AC-06, AC-07. The quality gate passes.
-**Git checkpoint:** Branch `phase/05-spc-gate`. Commit `Phase 05: I-MR calculations and baseline gate`.
+**Git checkpoint:** Branch `phase/05-spc-gate` (created from `dev`). Commit (by the user) `Phase 05: I-MR calculations and baseline gate`.
 
 ---
 
