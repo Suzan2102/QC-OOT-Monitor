@@ -509,6 +509,12 @@ python -m streamlit run app.py
 - **בעיה שנמצאה:** `st.html` מסיר אלמנטי `<svg>` inline, ולכן האייקונים לא הוצגו. הפתרון: כל אייקון מוצג כ-`<img>` עם SVG data URI. ראו [[05_Errors_and_Solutions#E-011 – `st.html` מסיר SVG inline]].
 - **בדיקות:** **347 passed** (336 + 11 חדשות), Ruff נקי. ערכי הייחוס לא השתנו (14/5/0/1, CL 98.004, LCL_I 97.696, UCL_I 98.311, MR-bar 0.116, UCL_MR 0.377), ונבדקו בדפדפן. [[06_Test_Results#UI refresh – Scientific premium]].
 - **Git:** commit על `ui/scientific-premium` בלבד. בלי merge, בלי push ובלי tag עד לאישור המשתמשת.
+- **שחרור `v1.1.0`** (אחרי אישור המשתמשת):
+  - כל 336 הבדיקות של `v1.0.0` עדיין קיימות ועוברות (השוואת test IDs: 0 חסרות). סה"כ **347 passed**.
+  - אין שינוי מאז `v1.0.0` במודולי החישוב, במחולל, ב-fixtures וב-`app.py` (`git diff` ריק).
+  - ביקורת פרטיות של ה-repository הנקי בלבד: **20/20 PASS**, כולל כל קובצי ה-SVG (מקומיים, בלי קישורים חיצוניים, scripts או תמונות מוטמעות).
+  - merge ל-`dev` ול-`main` ו-push רגיל (בלי force). tag `v1.1.0` annotated. `v1.0.0` נשמר כמו שהוא.
+  - התוצאות: [[06_Test_Results#Release v1.1.0]].
 
 ---
 

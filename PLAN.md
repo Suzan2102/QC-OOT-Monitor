@@ -207,3 +207,14 @@ python -m streamlit run app.py
 
 **Acceptance:** AC-01 to AC-10 are all verified, and the instructor approves.
 **Git checkpoint:** `main` = `dev` in the new private repository; annotated tag `v1.0.0`.
+
+---
+
+## UI refresh – Scientific Premium visual style ✅ Done (approved by the user) – `v1.1.0`
+**Objective:** A more professional scientific look, with no functional or statistical change.
+- [x] Original line-art laboratory hero, thin line icons instead of emoji, low-opacity molecular background, neutral scientific logo mark, polished cards and section headers (decision D-028)
+- [x] All 336 `v1.0.0` tests kept and passing, plus 11 new visual-asset tests (347 passed); Ruff and `pip check` clean
+- [x] Calculation modules, generator, fixtures and `app.py` unchanged since `v1.0.0`; reference values verified in the browser
+- [x] Privacy audit of the full history and of all visual assets (20/20 PASS)
+
+**Git checkpoint:** branch `ui/scientific-premium` merged into `dev` and `main` (no force-push); annotated tag `v1.1.0`. Tag `v1.0.0` is unchanged.

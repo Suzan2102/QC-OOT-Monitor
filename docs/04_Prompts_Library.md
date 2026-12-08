@@ -127,6 +127,14 @@ updated: 2026-12-05
 
 ---
 
+## P-018 – Scientific Premium UI ו-release `v1.1.0`
+- **Phase:** [[01_Development_Log#UI refresh – Scientific premium (branch `ui/scientific-premium`, 2026-12-08)]]
+- **Prompt (summary):** שדרוג ויזואלי מדעי: hero של מעבדה, אייקונים קוויים דקים, רקע מולקולרי עדין, כרטיסים וכותרות מלוטשים ולוגו placeholder ניטרלי. בלי שינוי בפונקציונליות ובסטטיסטיקה, SVG/CSS מקומי בלבד. אחרי אישור העיצוב: לוודא ש-336 הבדיקות נשמרות, Ruff, `pip check`, חישובים ללא שינוי, נכסים מקומיים ונקיים, ביקורת פרטיות, merge ל-`dev` ול-`main`, push רגיל ו-tag `v1.1.0`, תוך שמירה על `v1.0.0`.
+- **Result:** ראו [[06_Test_Results#Release v1.1.0]].
+- **Lessons learned:** `st.html` מסיר `<svg>` inline. רק בדיקה בדפדפן גילתה את זה, כי בדיקות AppTest רואות את ה-HTML לפני הסינון. ראו [[05_Errors_and_Solutions#E-011 – `st.html` מסיר SVG inline]].
+
+---
+
 ## תבנית לפרומפט חדש (Prompt template)
 ```markdown
 ## P-XXX – <title>
