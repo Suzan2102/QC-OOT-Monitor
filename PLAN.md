@@ -193,13 +193,16 @@ python -m streamlit run app.py
 
 ---
 
-## Phase 09 – End-to-end testing, final documentation and review
+## Phase 09 – End-to-end testing, final documentation and review 🟡 In progress (release blocked)
 **Objective:** A complete MVP that can be presented.
-- [ ] End-to-end tests: synthetic file → validation → gate → limits → flags, compared to the expected values
-- [ ] Complete the traceability table in TEST_PLAN (every AC → test → result)
-- [ ] Fresh-install check: new `.venv` → install → tests → run the app
-- [ ] Update the README run instructions and complete all Obsidian docs
+- [x] End-to-end tests: synthetic file → validation → gate → limits → flags, compared to the expected values (`test_regression.py`, `test_detection.py`, `test_analysis.py`, `test_app.py`)
+- [x] Complete the traceability table in TEST_PLAN (every AC → test → result)
+- [ ] Fresh-install check: new `.venv` → install → tests → run the app (**open**, to be run by the user)
+- [x] Update the README run instructions (portable `%USERPROFILE%` paths, verified in `cmd.exe`) and complete the Obsidian docs
+- [x] `docs/PROJECT_SUMMARY_HE.md` and `docs/DEMO_SCRIPT.md`
+- [x] Security and privacy audit of tracked files and Git history (no secrets, no Excel files)
 - [ ] Demo walkthrough for the instructor
+- [ ] Resolve the Git-history privacy finding (real product name in old commits) - **release blocker**
 
 **Acceptance:** AC-01 to AC-10 are all verified, and the instructor approves.
 **Git checkpoint:** Merge to `main`. Tag `v0.1.0-mvp` (done by the user).

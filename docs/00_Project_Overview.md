@@ -131,7 +131,12 @@ QC-OOT-Monitor/
 - [x] רגרסיה על הקובץ האמיתי: זהה בדיוק מלא
 - [x] 336 בדיקות עוברות; בדיקה בדפדפן
 - [ ] אישור סופי של המשתמשת ושל המנחה
-- [ ] PHASE 09 – E2E testing, final docs & review
+### PHASE 09 – Release review & final documentation 🟡
+- [x] README סופי, [[PROJECT_SUMMARY_HE]], [[DEMO_SCRIPT]], נתיבים כלליים
+- [x] סריקת אבטחה: אין secrets ואין קובצי Excel במעקב או בהיסטוריה
+- [x] 336 בדיקות עוברות
+- [ ] Fresh install (המשתמשת), הדגמה למנחה, אישורי המנחה
+- [ ] **חסם:** שם מוצר אמיתי בהיסטוריית Git
 
 ## ניווט
 - [[01_Development_Log]] – יומן פיתוח לפי שלבים

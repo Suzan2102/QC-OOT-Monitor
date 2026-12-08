@@ -453,6 +453,41 @@ python -m streamlit run app.py
 - **לוגו הארגון:** עדיין placeholder ניטרלי עד שיסופק קובץ מורשה.
 - **אישור המנחה:** D-022, D-024, D-025.
 
+## PHASE 09 – Release review and final documentation
+- **Date:** 2026-12-08
+- **Purpose:** סקירה סופית, השלמת התיעוד, ובדיקת מוכנות לפרסום ציבורי.
+- **Status:** 🟡 התיעוד הושלם; השחרור **חסום** (ראו למטה)
+- **Git:** `main` = `dev` = `origin/main` = `origin/dev` = `bf83a03` (נדחף על-ידי המשתמשת). branch חדש `phase/09-release-review`. לא בוצע commit, push, merge או tag.
+
+### Files
+| File | Change |
+|---|---|
+| `README.md` | נכתב מחדש: התקנה מ-`requirements.txt`, `git clone`, מחולל, העלאה ידנית, נוסחאות, שער G1–G5, OOT/OOS, סיור בדשבורד, Limitations, תוצאות בדיקות, V2 |
+| `docs/PROJECT_SUMMARY_HE.md` | **חדש**: סיכום בעברית למנחה |
+| `docs/DEMO_SCRIPT.md` | **חדש**: תסריט הדגמה של 12–15 דקות עם שלושה תרחישים |
+| `PLAN.md`, `SPEC.md`, `scripts/README.md`, `docs/00`, `01`, `03`, `04`, `06` | נתיבים אישיים → `%USERPROFILE%\...` (22 החלפות) |
+| `PLAN.md`, `docs/TEST_PLAN.md`, `docs/00`, `01`, `03`, `04`, `06` | סטטוס שלב 09 ותוצאות |
+
+### Verification (actual)
+- **CMD אמיתי** (`cmd.exe`): `cd /d`, `activate.bat`, ייבוא החבילות, מחולל ל-`%TEMP%` (exit 0), סירוב לקובץ קיים (exit 1), סירוב לנתיב בתוך הפרויקט (exit 1), `pip check`. התיקייה הזמנית נמחקה.
+- **תרחישי ההדגמה** נבדקו בזיכרון על קובץ הייחוס: עותק לא תקין → `V07` שורה 2, `V08` שורה 5; baseline עם 95.5 בשורה 11 → G2, G4, G5.
+- **pytest:** `336 passed` · **Ruff:** `All checks passed!`, `48 files already formatted` · **pip check:** תקין.
+- **אבטחה:** 0 ממצאים לדפוסי secrets בכל ההיסטוריה; אין קובצי Excel, ZIP או `.env` במעקב או בהיסטוריה; ההחרגות של `.env`, `.venv`, `assets/brand`, `.obsidian` וקובצי Excel תקינות.
+
+### Stage A – neutral wording and local identity (2026-12-08)
+- **גיבוי לפני שינוי:** `C:\QC_BACKUP\2026-12-08\QC-OOT-Monitor_pre-stageA.bundle` (מחוץ ל-OneDrive). `git bundle verify` תקין; שחזור לבדיקה: 8 commits, 12 refs, ה-tree של `main` זהה; תיקיית הבדיקה נמחקה. SHA-256 נשמר לצדו.
+- **הפניות לחברה:** הוחלפו בגרסה הנוכחית ב-9 קבצים. בממשק: **"Educational QC laboratory prototype — synthetic data only."** העיצוב לא השתנה.
+- **`git config --local user.email`:** כתובת ה-noreply המאומתת של GitHub.
+- **בדיקות:** `336 passed`; רגרסיה `9 passed`; הקובץ האמיתי זהה ל-snapshot; Ruff נקי; `48 files already formatted`; `pip check` תקין.
+- **סריקת פרטיות (62 קבצים, במעקב ולא במעקב):** שם מוצר 0 · קיצור החברה 0 · שם משתמש/נתיב אישי 0 · מייל אישי 0 · secrets 0.
+- **ממצא:** בדיקה אנונימית של דף ה-repository ב-GitHub החזירה HTTP 200 ו-`"public":true`, כלומר ה-repository **עדיין ציבורי** בזמן הבדיקה.
+
+### Release blockers
+1. **שם מוצר אמיתי בהיסטוריית Git** (6 commits, כבר ב-`origin`). הוסר מהקבצים הנוכחיים. דרכי טיפול: [[03_Decision_Log#D-026 – שחרור: נתיבים כלליים וממצא פרטיות בהיסטוריה (PHASE 09)]].
+2. **Fresh install** לא בוצע (המשתמשת תריץ).
+3. **אישורי המנחה** לשלבים ולהחלטות D-022, D-024, D-025.
+4. **מייל אישי** במטא-דאטה של ה-commits (יהיה גלוי ב-repo ציבורי).
+
 ---
 
 ## תבנית לשלב חדש (Phase template)

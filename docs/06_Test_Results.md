@@ -166,6 +166,30 @@ Validation 0 · gate passed · 20 monitoring rows: **12 NORMAL, 7 OOT, 1 OOT_AND
 | Deviation Investigation | מסנני I/MR/Spec, Clear filters, "20 of 20" |
 | **דורש אישור ידני שלך** | מראה כללי, Reduce motion בעין, וכל הסקציות עם הקובץ המקורי מ-`QC_DATA` |
 
+## PHASE 09 – final checks (actual, 2026-12-08)
+| Check | Result |
+|---|---|
+| `python -m pytest -v` | **336 passed** |
+| `python -m ruff check .` | `All checks passed!` |
+| `python -m ruff format --check .` | `48 files already formatted` |
+| `python -m pip check` | `No broken requirements found.` |
+| הוראות README ב-`cmd.exe` | `activate.bat`, ייבוא, מחולל ל-`%TEMP%` exit 0, קובץ קיים exit 1, נתיב בתוך הפרויקט exit 1 |
+| סריקת secrets בכל ההיסטוריה (9 דפוסים) | 0 |
+| קובצי Excel / ZIP / `.env` במעקב או בהיסטוריה | 0 |
+| החרגות `.env`, `.venv`, `assets/brand`, `.obsidian`, Excel | כולן תקינות |
+| שם מוצר אמיתי | 0 בקבצים הנוכחיים · **קיים ב-6 commits ישנים** (חסם שחרור) |
+| Fresh install | 🔲 לא בוצע (המשתמשת) |
+
+## PHASE 09 – Stage A (actual, 2026-12-08)
+| Check | Result |
+|---|---|
+| Backup bundle (outside OneDrive) | `git bundle verify` OK · restore test: 8 commits, 12 refs, `main` tree identical |
+| `python -m pytest -v` | **336 passed** |
+| `python -m pytest tests/test_regression.py -q` | 9 passed · real workbook identical to snapshot |
+| Ruff / format / pip check | `All checks passed!` · `48 files already formatted` · `No broken requirements found.` |
+| Privacy scan of 62 project files | product name 0 · company abbreviation 0 · user path 0 · personal email 0 · secrets 0 |
+| GitHub visibility (anonymous page) | HTTP 200, `"public":true` - **still public** |
+
 ## Documentation checks (PHASE 02)
 
 | Date | Check | Result |

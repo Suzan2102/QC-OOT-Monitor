@@ -245,7 +245,7 @@ The app runs at `http://localhost:8501`. Stop it with **Ctrl+C** in the CMD wind
 - **Sidebar:** logo (local authorised file or neutral placeholder), status, **Upload** (`.xlsx`,
   in memory), **Run analysis**, and navigation between 9 sections. The uploader stays in the
   sidebar so the file is kept while navigating.
-- **Always shown:** "SYNTHETIC DATA ONLY · educational prototype · educational QC laboratory prototype — synthetic data only".
+- **Always shown:** "Educational QC laboratory prototype — synthetic data only.".
 - **Stale results are cleared** when the file is changed or removed (callback + SHA-256), and each
   run replaces the previous result, including a failed one.
 - **Sections:** Overview, Data Upload, Baseline & Control Limits, Monitoring Dashboard,

@@ -197,17 +197,18 @@ updated: 2026-12-05
 
 ## 9. End-to-end (PHASE 09)
 
-| ID | Test | Expected | AC |
-|---|---|---|---|
-| T-E2E-01 | generator → loader → validation → gate → detection (demo workbook) | הדגלים של האפליקציה זהים לדגלים ב-manifest | AC-01–AC-08 |
-| T-E2E-02 | אותו זרם עם baseline לא יציב שנבנה בזיכרון | monitoring חסום | AC-05 |
-| T-E2E-03 | התקנה נקייה ב-`.venv` חדש | כל הבדיקות עוברות | AC-10 |
+| ID | Test | Expected | AC | Status |
+|---|---|---|---|---|
+| T-E2E-01 | generator → loader → validation → gate → detection | הדגלים זהים ל-manifest | AC-01–AC-08 | ✅ `test_detection.py::test_demo_dataset_matches_manifest_flags`, `test_regression.py` |
+| T-E2E-02 | אותו זרם עם baseline לא יציב (בזיכרון) | monitoring חסום | AC-05 | ✅ `test_analysis.py::test_failed_gate_blocks_monitoring`, `test_app.py::test_gate_failure_blocks_monitoring_in_ui` |
+| T-E2E-03 | התקנה נקייה ב-`.venv` חדש | כל הבדיקות עוברות | AC-10 | 🔲 **פתוח**: לא הורד (המשתמשת בחרה להריץ בעצמה) |
+| T-E2E-04 | הוראות README ב-CMD (`%USERPROFILE%`) | הפקודות עובדות | AC-09 | ✅ הורץ ב-`cmd.exe` (2026-12-08) |
 
 ## 10. Traceability (AC → tests)
 
 | AC | Tests | Status |
 |---|---|---|
-| AC-01 | T-GEN-01…08, M-07 | ✅ T-GEN (Phase 03) · 🔲 M-07 |
+| AC-01 | T-GEN-01…08, M-07 | ✅ (M-07: אין קובץ Excel במעקב או בהיסטוריה, נבדק 2026-12-08) |
 | AC-02 | T-GEN-09 | ✅ (Phase 03) |
 | AC-03 | T-VAL-01…16, T-LOAD-01…05, T-APP-02/03, M-05 | ✅ |
 | AC-04 | T-SPC-01…03, 05…08, 10 | ✅ |
@@ -216,4 +217,4 @@ updated: 2026-12-05
 | AC-07 | T-SPC-04 | ✅ |
 | AC-08 | T-DET-01…14, M-03 | ✅ |
 | AC-09 | T-LOAD-02/05, T-CFG-01, T-APP-05…08, M-01, M-02, M-06, M-07 | ✅ |
-| AC-10 | Quality gate | 🔲 |
+| AC-10 | Quality gate, T-E2E-03 | ✅ pytest / Ruff / pip check · 🔲 T-E2E-03 (fresh install) |

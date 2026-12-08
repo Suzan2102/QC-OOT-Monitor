@@ -110,6 +110,13 @@ updated: 2026-12-05
 - **Result:** ראו [[01_Development_Log#PHASE 08B – Final professional UI/UX refinement]].
 - **Lessons learned:** (1) בדיקה ש"ערכי הייחוס לא כתובים בקוד" מצאה מספר בתוך docstring. (2) כדאי לבדוק מגבלה טכנית (לחיצה על pie) בדפדפן ולהסיר קוד שלא עובד, במקום להשאיר כפתור דקורטיבי.
 
+## P-016 – PHASE 09: Release review
+- **Phase:** [[01_Development_Log#PHASE 09 – Release review and final documentation]]
+- **Prompt (summary):** סקירת המאגר מול מגבלות המנחה; README מלא; `PROJECT_SUMMARY_HE.md` ו-`DEMO_SCRIPT.md`; V2 בנפרד; סריקת קבצים והיסטוריה ל-secrets, מידע אמיתי וקובצי Excel; בדיקות סופיות; דיווח כן על חסמים.
+- **Follow-ups:** (1) החלפת שם המוצר האמיתי בתיעוד לפני commit 08B; (2) ביקורת אבטחה read-only לפני פרסום; (3) "Part A + Part B": השלמת שלב 09, וחקירת פרטיות של ההיסטוריה בלי לשכתב אותה.
+- **Result:** ראו [[01_Development_Log#PHASE 09 – Release review and final documentation]].
+- **Lessons learned:** מידע שנכנס ל-commit נשאר בהיסטוריה גם אחרי שהוא נמחק מהקובץ. כדאי לסרוק לפני ה-push הראשון, לא אחריו.
+
 ---
 
 ## תבנית לפרומפט חדש (Prompt template)

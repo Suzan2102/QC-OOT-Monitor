@@ -69,8 +69,8 @@ def test_app_starts_without_errors_and_shows_prototype_notice():
     at = start()
     assert not at.exception
     text = html_text(at)
-    assert "SYNTHETIC DATA ONLY" in text
-    assert "Educational QC laboratory prototype — synthetic data only" in text
+    assert "Educational QC laboratory prototype — synthetic data only." in text
+    assert "Do not upload real company, product, batch or laboratory data." in text
     assert "DEMO-P01" in text and "Purity (%)" in text
 
 

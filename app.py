@@ -70,9 +70,8 @@ def sidebar() -> str:
             help="Turn off all animations (counters, pulsing alerts, illustrations).",
         )
         st.html(
-            '<div class="side-foot">Educational prototype · synthetic data only · '
-            "educational QC laboratory prototype — synthetic data only. Runs locally; nothing is uploaded "
-            "to the internet.</div>"
+            '<div class="side-foot">Educational QC laboratory prototype — synthetic data only. '
+            "Runs locally; nothing is uploaded to the internet.</div>"
         )
     result = st.session_state.get(state.RESULT_KEY)
     with brand:

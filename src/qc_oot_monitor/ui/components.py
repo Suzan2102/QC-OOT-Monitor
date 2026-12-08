@@ -79,8 +79,8 @@ def hero() -> None:
 
 def prototype_notice() -> None:
     st.html(
-        '<div class="notice" role="note">⚠️ <span><b>SYNTHETIC DATA ONLY</b> - educational '
-        "prototype for a QC training project. Educational QC laboratory prototype — synthetic data only. "
+        '<div class="notice" role="note">⚠️ <span>'
+        "<b>Educational QC laboratory prototype — synthetic data only.</b> "
         "Do not upload real company, product, batch or laboratory data.</span></div>"
     )
 
