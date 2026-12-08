@@ -50,35 +50,61 @@ or tests, automatic refresh, run rules (Nelson / Western Electric).
 
 ## Installation (Windows CMD)
 
-Requirements: Windows, **Python 3.12**, Git. All commands are for **CMD** (not PowerShell).
-The examples assume the project is in `%USERPROFILE%\QC-OOT-Monitor`; change the path if you
-cloned it elsewhere.
+Requirements: Windows 10/11, **Python 3.12** (64-bit) and Git. All commands are for **CMD**
+(not PowerShell). The examples clone the project into `%USERPROFILE%\QC-OOT-Monitor`; change
+the path if you prefer another folder.
+
+### 1. Check that Python 3.12 is available
+
+```cmd
+py -0p
+py -3.12 --version
+```
+
+- `py -3.12 --version` must print `Python 3.12.x`.
+- If it prints *No suitable Python runtime found*, install Python 3.12 (64-bit) from
+  python.org and open a **new** CMD window. If Python 3.12 is installed in another way (for
+  example with `uv`), use the full path of its `python.exe` in step 3 instead of `py -3.12`.
+- Do **not** rely on plain `python` to create the environment: on many computers it points to a
+  different version (for example Anaconda or Python 3.14). If an Anaconda or another virtual
+  environment is active, run `conda deactivate` or `deactivate` first.
+
+### 2. Get the code
 
 ```cmd
 cd /d "%USERPROFILE%"
-git clone <repository-url> QC-OOT-Monitor
+git clone https://github.com/Suzan2102/QC-OOT-Monitor.git QC-OOT-Monitor
 cd /d "%USERPROFILE%\QC-OOT-Monitor"
+```
 
-python -m venv .venv
+### 3. Create the virtual environment with Python 3.12 and install the dependencies
+
+```cmd
+py -3.12 -m venv .venv
 .venv\Scripts\activate.bat
+python --version
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 python -m pip check
 ```
 
+- After activation, `python --version` must print `Python 3.12.x`. If it does not, delete the
+  environment (`deactivate`, then `rmdir /s /q .venv`) and repeat step 3 with the correct
+  interpreter, for example `"C:\Path\To\Python312\python.exe" -m venv .venv`.
 - `requirements.txt` holds the **pinned** versions used during development (runtime and
-  development tools: pytest, Ruff).
-- `requirements.in` (runtime) and `requirements-dev.in` (pytest, Ruff) list the direct
-  dependencies without versions.
+  development tools: pytest, Ruff). `requirements.in` (runtime) and `requirements-dev.in`
+  (pytest, Ruff) list the direct dependencies without versions.
 - To leave the virtual environment: `deactivate`.
 
-Check the installation:
+### 4. Check the installation
 
 ```cmd
 python -m pytest -q
 python -m ruff check .
 python -m ruff format --check .
 ```
+
+Expected: `336 passed`, `All checks passed!`, `48 files already formatted`.
 
 ## Generate the external synthetic workbook
 
