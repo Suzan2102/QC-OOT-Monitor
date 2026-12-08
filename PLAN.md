@@ -193,7 +193,7 @@ python -m streamlit run app.py
 
 ---
 
-## Phase 09 – End-to-end testing, final documentation and review 🟡 In progress (release blocked)
+## Phase 09 – End-to-end testing, final documentation and review 🟡 In progress (private publication done; public release pending approval)
 **Objective:** A complete MVP that can be presented.
 - [x] End-to-end tests: synthetic file → validation → gate → limits → flags, compared to the expected values (`test_regression.py`, `test_detection.py`, `test_analysis.py`, `test_app.py`)
 - [x] Complete the traceability table in TEST_PLAN (every AC → test → result)
@@ -202,7 +202,7 @@ python -m streamlit run app.py
 - [x] `docs/PROJECT_SUMMARY_HE.md` and `docs/DEMO_SCRIPT.md`
 - [x] Security and privacy audit of tracked files and Git history (no secrets, no Excel files)
 - [ ] Demo walkthrough for the instructor
-- [ ] Resolve the Git-history privacy finding (real product name in old commits) - **release blocker**
+- [x] Resolve the Git-history privacy finding: history sanitized in a separate copy and published to a new private repository (`main`, `dev`); 17/17 privacy checks pass
 
 **Acceptance:** AC-01 to AC-10 are all verified, and the instructor approves.
 **Git checkpoint:** Merge to `main`. Tag `v0.1.0-mvp` (done by the user).

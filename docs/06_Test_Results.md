@@ -190,6 +190,26 @@ Validation 0 · gate passed · 20 monitoring rows: **12 NORMAL, 7 OOT, 1 OOT_AND
 | Privacy scan of 62 project files | product name 0 · company abbreviation 0 · user path 0 · personal email 0 · secrets 0 |
 | GitHub visibility (anonymous page) | HTTP 200, `"public":true` - **still public** |
 
+## PHASE 09 – Stages B, C, E: sanitized publication (actual, 2026-12-08)
+| # | Check | Result |
+|---|---|---|
+| 1 | Local backup outside OneDrive (2 bundles, refs lists, SHA-256) | ✅ PASS · `git bundle verify` OK · restore test: 9 commits, refs identical, `fsck` 0, **336 passed** |
+| 2 | Backup access restricted to the owner only | ✅ PASS |
+| 3 | `main` and `dev` fast-forwarded to the Phase 09 commit before sanitizing | ✅ PASS |
+| 4 | History rewritten **only in a separate copy** (`git filter-repo` 2.47.0, `--replace-text`, `--replace-message`, `--mailmap`) | ✅ PASS · original repository refs unchanged |
+| 5 | Privacy audit of every object in the sanitized copy (233 objects) | ✅ **17 PASS / 0 FAIL** |
+| 6 | Original local repository cannot push (push URL disabled + `pre-push` hook) | ✅ PASS · both push attempts refused |
+| 7 | Destination: new repository, private, empty before push | ✅ PASS · 0 refs, anonymous view 404 |
+| 8 | Published refs | ✅ PASS · only `main` and `dev` (`cc2c4e5`), no tags, no force, no mirror push |
+| 9 | Fresh clone from GitHub: `python -m pytest -v` | ✅ **336 passed** · same 336 test IDs as before |
+| 10 | Ruff / format / pip check | ✅ `All checks passed!` · `48 files already formatted` · `No broken requirements found.` |
+| 11 | Privacy audit of everything GitHub serves (mirror clone, 233 objects) | ✅ **17 PASS / 0 FAIL** |
+| 12 | Privacy scan of the 62 working-tree files (source, tests, docs) | ✅ 5/5 PASS |
+| 13 | 9 milestones: messages, author and commit dates; final tree identical to Phase 09 | ✅ PASS |
+| 14 | Regression on the reference workbook · app health on `127.0.0.1` | ✅ identical (14/5/0/1/20) · `ok` |
+| 15 | Both GitHub repositories private (anonymous view) | ✅ 404 / 404 |
+| 16 | Documentation complete (README sections, summary, demo script, Obsidian, 153 links) | ✅ PASS |
+
 ## Documentation checks (PHASE 02)
 
 | Date | Check | Result |
