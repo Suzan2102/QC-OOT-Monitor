@@ -195,7 +195,8 @@ def _alerts(result: AnalysisResult, limit: int | None = None) -> None:
         return
     critical = sum(a.severity == "critical" for a in alerts)
     st.html(
-        f'<div class="alert-panel-head" role="alert">🚨 {len(alerts)} deviation(s) detected · '
+        f'<div class="alert-panel-head" role="alert">{ui.icon("alert", 18, "#991B1B")} '
+        f"{len(alerts)} deviation(s) detected · "
         f"{critical} critical ({term('OOS')} or OOT &amp; OOS) · "
         f"{len(alerts) - critical} {term('OOT')} only</div>"
     )
@@ -286,18 +287,20 @@ def overview(result: AnalysisResult | None) -> None:
         )
     elif _needs(result, complete=True):
         ui.status_banner(vm.monitoring_status(result.counts))
-        ui.section_header("📊", "Monitoring status", "Click a card to open the filtered results.")
+        ui.section_header(
+            "dashboard", "Monitoring status", "Click a card to open the filtered results."
+        )
         ui.kpi_row(vm.build_kpis(result.counts))
         st.write("")
         left, right = st.columns([2, 3], gap="large")
         with left:
-            ui.section_header("🍩", "Distribution", "Share of the monitoring results.")
+            ui.section_header("donut", "Distribution", "Share of the monitoring results.")
             _distribution(result)
         with right:
-            ui.section_header("🚨", "Critical alerts", "Specification deviations first.")
+            ui.section_header("alert", "Critical alerts", "Specification deviations first.")
             _alerts(result, limit=3)
     st.write("")
-    ui.section_header("🧭", "Explore", "Jump to any part of the dashboard.")
+    ui.section_header("compass", "Explore", "Jump to any part of the dashboard.")
     targets = [
         ("Baseline & Control Limits", "Gate G1-G5 and the frozen limits."),
         ("Individuals Chart", "Each result against UCL/LCL and the spec."),
@@ -344,7 +347,9 @@ def _distribution(result: AnalysisResult) -> None:
 
 
 def data_upload(result: AnalysisResult | None) -> None:
-    ui.section_header("📂", "Data Upload", "Manual upload of the synthetic workbook (in memory).")
+    ui.section_header(
+        "upload", "Data Upload", "Manual upload of the synthetic workbook (in memory)."
+    )
     st.html(
         '<div class="card"><b>Expected workbook</b> - sheet <code>QC_RESULTS</code> with exactly '
         "these columns: <code>Sample_ID, Date, Product, Test, Result, Phase</code>. "
@@ -386,7 +391,7 @@ def data_upload(result: AnalysisResult | None) -> None:
 
 def baseline_limits(result: AnalysisResult | None) -> None:
     ui.section_header(
-        "📏", "Baseline & Control Limits", "Acceptance gate G1-G5 and the frozen I-MR limits."
+        "limits", "Baseline & Control Limits", "Acceptance gate G1-G5 and the frozen I-MR limits."
     )
     if not _needs(result):
         return
@@ -438,7 +443,7 @@ def baseline_limits(result: AnalysisResult | None) -> None:
 
 
 def monitoring_dashboard(result: AnalysisResult | None) -> None:
-    ui.section_header("🩺", "Monitoring Dashboard", "Status counts and deviation alerts.")
+    ui.section_header("pulse", "Monitoring Dashboard", "Status counts and deviation alerts.")
     if not _needs(result, complete=True):
         return
     ui.status_banner(vm.monitoring_status(result.counts))
@@ -448,7 +453,7 @@ def monitoring_dashboard(result: AnalysisResult | None) -> None:
 
 
 def individuals_chart(result: AnalysisResult | None) -> None:
-    ui.section_header("📈", "Individuals Chart", "Each result against the frozen I limits.")
+    ui.section_header("line_chart", "Individuals Chart", "Each result against the frozen I limits.")
     if not _needs(result):
         return
     ui.back_buttons("i_chart")
@@ -496,7 +501,7 @@ def individuals_chart(result: AnalysisResult | None) -> None:
 
 
 def moving_range_chart(result: AnalysisResult | None) -> None:
-    ui.section_header("📉", "Moving Range Chart", "Jumps between consecutive results.")
+    ui.section_header("range_chart", "Moving Range Chart", "Jumps between consecutive results.")
     if not _needs(result):
         return
     ui.back_buttons("mr_chart")
@@ -557,7 +562,7 @@ def moving_range_chart(result: AnalysisResult | None) -> None:
 
 def deviation_investigation(result: AnalysisResult | None) -> None:
     ui.section_header(
-        "🔎", "Deviation Investigation", "Filter, search and inspect every monitoring result."
+        "search", "Deviation Investigation", "Filter, search and inspect every monitoring result."
     )
     if not _needs(result, complete=True):
         return
@@ -658,7 +663,7 @@ def deviation_investigation(result: AnalysisResult | None) -> None:
 
 def knowledge_center(result: AnalysisResult | None) -> None:  # noqa: ARG001
     ui.section_header(
-        "🎓", "Statistical Knowledge Center", "What each calculation means - English and Hebrew."
+        "book", "Statistical Knowledge Center", "What each calculation means - English and Hebrew."
     )
     principles = "".join(
         f"<li><span>{esc(en)}</span><span class='he-block'>{esc(he)}</span></li>"
@@ -721,7 +726,7 @@ def knowledge_center(result: AnalysisResult | None) -> None:  # noqa: ARG001
 
 
 def about(result: AnalysisResult | None) -> None:  # noqa: ARG001
-    ui.section_header("ℹ️", "About the Project", "Purpose, scope, privacy and architecture.")
+    ui.section_header("info", "About the Project", "Purpose, scope, privacy and architecture.")
     st.html(
         '<div class="card">'
         "<p><b>QC OOT Monitor</b> is an <b>educational prototype</b> built by a QC laboratory "

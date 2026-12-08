@@ -257,6 +257,9 @@ The app runs at `http://localhost:8501`. Stop it with **Ctrl+C** in the CMD wind
   each exceeded limit with its value and deviation (from the structured detection fields), reason,
   and **View details** (dialog with a link to the investigation). Critical alerts (OOS, OOT & OOS)
   have a slow 3-second glow; `prefers-reduced-motion` disables all animation.
+- **Visual style (UI refresh, D-028):** original local SVG only: a laboratory line-art hero,
+  thin line icons (`ui/icons.py`, rendered as SVG data-URI images), a low-opacity molecular
+  background (at most 8 % opacity) and a neutral scientific logo mark. Presentation only.
 - **Charts:** frozen control band and limits (teal), specification lines (red, I chart only),
   baseline/monitoring separator, colour + symbol + text per class, hover details; clicking or
   box-selecting points shows the sample details under the chart.

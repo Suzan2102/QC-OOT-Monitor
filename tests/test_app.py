@@ -233,9 +233,10 @@ def test_ui_code_has_no_data_path_disk_writes_or_network():
         source = path.read_text(encoding="utf-8")
         for forbidden in ("QC_DATA", "to_excel", "write_bytes", "write_text", "requests", "urllib"):
             assert forbidden not in source, f"{forbidden} in {path.name}"
-        assert "http://" not in source and "https://" not in source.replace(
-            "http://www.w3.org", ""
-        ), path.name
+        # The SVG XML namespace is an identifier, not a network address; nothing else is allowed.
+        without_namespace = source.replace("http://www.w3.org/2000/svg", "")
+        assert "http://" not in without_namespace, path.name
+        assert "https://" not in without_namespace, path.name
 
 
 # --- Phase 08B -----------------------------------------------------------------------------
@@ -348,3 +349,42 @@ def test_reference_values_are_not_hardcoded_in_the_app():
         source = path.read_text(encoding="utf-8")
         for value in ("98.004", "97.696", "98.311", "0.116", "0.377"):
             assert value not in source, f"{value} in {path.name}"
+
+
+# --- Scientific UI refresh ---------------------------------------------------------------
+def test_css_tokens_are_replaced_with_local_patterns():
+    at = start()
+    css = " ".join(m.value for m in at.markdown if "<style>" in m.value)
+    assert "__MOLECULE_PATTERN" not in css
+    assert css.count("data:image/svg+xml;base64,") >= 2
+
+
+def test_hero_uses_local_laboratory_illustration():
+    text = html_text(start())
+    assert 'class="hero-lab"' in text and "data:image/svg+xml;base64," in text
+    assert "Statistical Quality Control" in text
+
+
+def test_section_headers_use_line_icons_not_emoji(analysed):
+    text = html_text(analysed)
+    assert 'class="ico ico-dashboard"' in text and 'class="ico ico-alert"' in text
+    ui_code = "".join(
+        p.read_text(encoding="utf-8") for p in (ROOT / "src/qc_oot_monitor/ui").glob("*.py")
+    )
+    for emoji in (
+        "📊",
+        "🍩",
+        "🚨",
+        "🧭",
+        "📂",
+        "📏",
+        "🩺",
+        "📈",
+        "📉",
+        "🔎",
+        "🎓",
+        "🧪",
+        "✅",
+        "⛔",
+    ):
+        assert emoji not in ui_code

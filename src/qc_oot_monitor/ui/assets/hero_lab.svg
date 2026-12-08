@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" aria-label="Modern analytical laboratory">
+  <title>Modern analytical laboratory</title>
+  <style>
+    .l { fill: none; stroke: #CCFBF1; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: .85; }
+    .s { fill: none; stroke: #5EEAD4; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: .7; }
+    .g { stroke: #99F6E4; stroke-opacity: .09; stroke-width: 1; }
+    .m { fill: none; stroke: #99F6E4; stroke-width: 1.1; stroke-opacity: .35; stroke-linejoin: round; }
+    .trace { fill: none; stroke: #5EEAD4; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+             stroke-dasharray: 760; stroke-dashoffset: 760; animation: draw 4s ease-out .4s forwards; }
+    .led { fill: #34D399; animation: led 4.5s ease-in-out infinite; }
+    .bubble { fill: #CCFBF1; opacity: 0; animation: rise 7s ease-in infinite; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes led { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+    @keyframes rise { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .8; } 100% { transform: translateY(-24px); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .trace { animation: none; stroke-dashoffset: 0; } .led { animation: none; opacity: .8; } .bubble { animation: none; opacity: .5; }
+    }
+  </style>
+  <defs>
+    <radialGradient id="glow" cx="72%" cy="62%" r="52%">
+      <stop offset="0" stop-color="#14B8A6" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#14B8A6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2DD4BF" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#0F766E" stop-opacity=".9"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14B8A6" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#0B2545" stop-opacity=".05"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="720" height="240" fill="url(#glow)"/>
+
+  <!-- measurement grid -->
+  <g class="g">
+    <path d="M60 20V206M120 20V206M180 20V206M240 20V206M300 20V206M360 20V206M420 20V206M480 20V206M540 20V206M600 20V206M660 20V206"/>
+    <path d="M20 46H710M20 86H710M20 126H710M20 166H710"/>
+  </g>
+
+  <!-- chromatogram across the background -->
+  <path class="trace" d="M24 168 L96 167 Q108 167 113 146 Q118 120 123 146 Q128 167 140 167 L196 166 Q208 166 214 92 Q219 50 224 92 Q230 166 242 166 L290 167 Q299 167 303 150 Q307 132 311 150 Q315 167 324 167 L372 168"/>
+
+  <!-- faint molecular structure -->
+  <g class="m">
+    <path d="M300 34 L318 44 V64 L300 74 L282 64 V44 Z"/>
+    <path d="M318 44 L336 34 L354 44 V64 L336 74 L318 64"/>
+    <path d="M354 44 L372 34 M282 64 L264 74"/>
+    <circle cx="374" cy="33" r="3"/><circle cx="262" cy="75" r="3"/>
+  </g>
+
+  <!-- laboratory bench -->
+  <path class="l" d="M390 206 H712"/>
+  <path class="s" d="M404 206 V226 M698 206 V226"/>
+
+  <!-- HPLC module stack -->
+  <g class="l">
+    <rect x="420" y="96" width="84" height="32" rx="5"/>
+    <rect x="420" y="132" width="84" height="32" rx="5"/>
+    <rect x="420" y="168" width="84" height="38" rx="5"/>
+  </g>
+  <path class="s" d="M431 112 H462 M431 148 H462 M431 180 H470 M431 190 H458"/>
+  <circle class="led" cx="492" cy="112" r="3"/>
+  <circle class="led" cx="492" cy="148" r="3" style="animation-delay: 1.6s"/>
+  <circle class="led" cx="492" cy="186" r="3" style="animation-delay: 3s"/>
+
+  <!-- tubing and data monitor -->
+  <path class="s" d="M504 186 C528 186 528 150 546 150"/>
+  <rect x="546" y="112" width="78" height="56" rx="6" fill="url(#screen)"/>
+  <rect class="l" x="546" y="112" width="78" height="56" rx="6"/>
+  <path class="s" d="M556 158 H566 Q570 158 572 138 Q574 124 576 138 Q578 158 584 158 H592 Q595 158 597 148 Q599 140 601 148 Q603 158 608 158 H614"/>
+  <path class="l" d="M585 168 V206 M572 206 H598"/>
+
+  <!-- Erlenmeyer flask -->
+  <path d="M641 186 H669 L674 199 Q676 206 670 206 H640 Q634 206 636 199 Z" fill="url(#liquid)"/>
+  <path class="l" d="M646 140 V162 L634 199 Q632 206 638 206 H672 Q678 206 676 199 L664 162 V140 M642 140 H668"/>
+  <circle class="bubble" cx="650" cy="196" r="2.2"/>
+  <circle class="bubble" cx="660" cy="198" r="1.8" style="animation-delay: 2.4s"/>
+  <circle class="bubble" cx="655" cy="193" r="1.6" style="animation-delay: 4.6s"/>
+
+  <!-- test-tube rack -->
+  <g class="l">
+    <path d="M686 176 H714 M686 206 V176 M714 206 V176"/>
+    <path d="M692 158 V196 Q692 201 695 201 Q698 201 698 196 V158"/>
+    <path d="M702 162 V196 Q702 201 705 201 Q708 201 708 196 V162"/>
+  </g>
+  <path d="M692.8 184 H697.2 V196 Q697.2 200 695 200 Q692.8 200 692.8 196 Z" fill="url(#liquid)"/>
+
+  <!-- pipette -->
+  <path class="s" d="M398 104 V116 M394 116 H402 V176 L398 196 L394 176 Z"/>
+</svg>

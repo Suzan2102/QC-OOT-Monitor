@@ -1,10 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 64" role="img" aria-label="Logo placeholder">
-  <title>Logo placeholder</title>
-  <rect x="1" y="1" width="218" height="62" rx="14" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6 5"/>
-  <g transform="translate(18 12)" fill="none" stroke="#14B8A6" stroke-width="2.5" stroke-linejoin="round">
-    <path d="M14 0 L26 7 L26 21 L14 28 L2 21 L2 7 Z"/>
-    <circle cx="14" cy="14" r="4" fill="#14B8A6" stroke="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 60" role="img" aria-label="QC OOT Monitor scientific mark (neutral placeholder)">
+  <title>QC OOT Monitor scientific mark (neutral placeholder)</title>
+  <defs>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5EEAD4"/>
+      <stop offset="1" stop-color="#14B8A6"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(6 6)" fill="none" stroke="url(#ring)" stroke-linejoin="round">
+    <path d="M24 1.5 L43.5 12.75 V35.25 L24 46.5 L4.5 35.25 V12.75 Z" stroke-width="1.6"/>
+    <path d="M24 8.5 L37.5 16.25 V31.75 L24 39.5 L10.5 31.75 V16.25 Z" stroke-width="0.9" stroke-opacity=".55"/>
   </g>
-  <text x="62" y="30" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15" font-weight="600" fill="#E2E8F0">Laboratory logo</text>
-  <text x="62" y="47" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#94A3B8">placeholder</text>
+  <text x="30" y="35" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="600" letter-spacing=".5" fill="#F0FDFA">QC</text>
+  <text x="66" y="28" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="16" font-weight="600" letter-spacing=".3" fill="#F8FAFC">OOT Monitor</text>
+  <text x="66" y="44" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" font-weight="500" letter-spacing="2.2" fill="#99F6E4">SCIENTIFIC EDITION</text>
 </svg>

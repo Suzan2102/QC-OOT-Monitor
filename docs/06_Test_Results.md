@@ -229,6 +229,26 @@ Fresh installation following the corrected README (clean PATH, new clone, Window
 The final privacy audit of the published history and the creation of tag `v1.0.0` follow this
 commit; their results are reported to the user and recorded in the release notes of the tag.
 
+## UI refresh – Scientific premium
+| # | Check | Result |
+|---|---|---|
+| 1 | `python -m pytest -q` | **347 passed** (336 existing + 11 new: icons, assets, CSS tokens, no emoji) |
+| 2 | `python -m ruff check .` · `python -m ruff format --check .` | `All checks passed!` · all files formatted |
+| 3 | Browser (Streamlit on localhost, synthetic demo workbook) | Overview, Baseline & Control Limits and Individuals Chart render; icons, hero and background are visible |
+| 4 | Reference values on screen | 14/5/0/1 · CL 98.004 · LCL_I 97.696 · UCL_I 98.311 · MR-bar 0.116 · UCL_MR 0.377 (unchanged) |
+| 5 | First browser run | Section icon tiles were empty → E-011 → fixed and re-checked |
+
+## Release v1.1.0
+| # | Check | Result |
+|---|---|---|
+| 1 | Tests of `v1.0.0` still present (collected test IDs compared) | 336 at `v1.0.0` · 347 now · **0 missing** |
+| 2 | `python -m pytest -q` | **347 passed** |
+| 3 | Regression, statistics and detection subset (`-k "regression or statistic or detection"`) | 79 passed |
+| 4 | Calculation code, generator, fixtures and `app.py` vs `v1.0.0` (`git diff`) | no changes |
+| 5 | `python -m ruff check .` · `python -m ruff format --check .` | `All checks passed!` · `49 files already formatted` |
+| 6 | `python -m pip check` | `No broken requirements found.` |
+| 7 | Privacy audit of the sanitized repository (all Git objects, identities, tracked files, 8 SVG assets) | **20/20 PASS** |
+
 ## Documentation checks (PHASE 02)
 
 | Date | Check | Result |

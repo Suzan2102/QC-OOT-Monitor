@@ -5,6 +5,8 @@ results of **one fictional product** with I-MR statistical control charts and fl
 **Out-of-Trend (OOT)** and **Out-of-Specification (OOS)** results, using deterministic Python
 calculations.
 
+**Version:** `v1.1.0` (Scientific Premium visual style). The first release `v1.0.0` is kept.
+
 > **Educational prototype · synthetic data only.** All products, batches and results are
 > fictional. This is not a validated GMP system and must not be used for real quality decisions.
 
@@ -212,6 +214,12 @@ result against LSL, LCL, CL, UCL and USL, separate I / MR / specification assess
 previous-versus-current comparison and educational investigation steps (no automatic decision).
 A **Reduce motion** switch in the sidebar turns off all animations.
 
+**Visual style.** The hero shows an original line drawing of an analytical laboratory, section
+headers use thin line icons, and a faint molecular pattern sits behind the content. All of it
+is local SVG drawn for this project. There are no downloaded images and no network requests.
+No third-party images, icon sets or fonts are included, so no third-party licence applies to
+the visual assets in `src/qc_oot_monitor/ui/assets/` and `src/qc_oot_monitor/ui/icons.py`.
+
 **Optional logo.** An authorised organisation logo can be placed locally at
 `assets\brand\logo.svg` or `assets\brand\logo.png`. This folder is excluded from Git. Without
 it a neutral placeholder is shown.
@@ -239,15 +247,15 @@ it a neutral placeholder is shown.
 
 ## Test results
 
-Actual results of the final run (Phase 09, Windows 11, Python 3.12.15, Streamlit 1.68.0):
+Actual results of the `v1.1.0` release run (Windows 11, Python 3.12.15, Streamlit 1.68.0):
 
 | Command | Result |
 |---|---|
-| `python -m pytest -v` | **336 passed** |
+| `python -m pytest -v` | **347 passed** (all 336 tests of `v1.0.0` + 11 visual-asset tests) |
 | `python -m ruff check .` | `All checks passed!` |
-| `python -m ruff format --check .` | `48 files already formatted` |
+| `python -m ruff format --check .` | `49 files already formatted` |
 | `python -m pip check` | `No broken requirements found.` |
-| Fresh installation (new clone, new Python 3.12 venv, `requirements.txt`, steps 1–4 above) | 336 passed · Ruff clean · app starts on `127.0.0.1` |
+| Fresh installation for `v1.0.0` (new clone, new Python 3.12 venv, `requirements.txt`, steps 1–4 above) | 336 passed · Ruff clean · app starts on `127.0.0.1` |
 
 The tests cover the generator, loading and validation, I-MR formulas with hand-calculated
 values, the baseline gate, OOT/OOS detection (all flag combinations and values exactly on a

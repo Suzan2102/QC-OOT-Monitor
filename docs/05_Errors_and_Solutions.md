@@ -151,6 +151,18 @@ updated: 2026-12-05
 
 ---
 
+## E-011 – `st.html` מסיר SVG inline
+- **Date:** 2026-12-08
+- **Phase:** [[01_Development_Log#UI refresh – Scientific premium (branch `ui/scientific-premium`, 2026-12-08)]]
+- **Severity:** Low (ויזואלי בלבד)
+- **Symptom:** אריחי האייקון בכותרות הסעיפים הופיעו ריקים. בדיקה בדפדפן: `innerHTML` של האריח היה ריק.
+- **Root cause:** ה-sanitizer של `st.html` מסיר את האלמנטים `<svg>` ו-`<path>`, אבל משאיר `<img>`.
+- **Solution:** `icons.icon()` בונה `<img>` עם `data:image/svg+xml;base64,...` וצבע קו מפורש.
+- **Verification:** האייקונים מוצגים בדפדפן; בדיקה חדשה מוודאת שה-data URI מפוענח בדיוק ל-SVG המקורי.
+- **Status:** ✅ Resolved
+
+---
+
 ## תבנית לשגיאה חדשה (Error template)
 ```markdown
 ## E-XXX – <short error title>
