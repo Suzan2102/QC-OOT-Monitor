@@ -27,7 +27,7 @@ updated: 2026-12-05
 
 ## סטטיסטיקה
 - [ ] Nelson / Western Electric run rules (ב-MVP: single-point rule בלבד)
-- [ ] סימון OOT גם לפי חריגה בגרף ה-MR (ב-MVP: הצגה בלבד)
+- [x] סימון OOT גם לפי חריגה בגרף ה-MR. **מומש כבר ב-MVP** בשלב 06 ([[03_Decision_Log#D-022 – חריגת MR היא OOT; מימוש detection (PHASE 06)]])
 - [ ] Process capability: Cpk ו-Ppk
 - [ ] EWMA ו-CUSUM charts
 - [ ] עדכון baseline מבוקר (re-baselining) עם audit trail
@@ -38,6 +38,7 @@ updated: 2026-12-05
 - [ ] ייצוא טבלת התוצאות ל-Excel
 - [ ] התראות (notifications) כשמתגלה OOT או OOS
 - [ ] רענון אוטומטי או מעקב אחר קבצים (ב-MVP: אסור)
+- [ ] לחיצה ישירה על פרוסה בגרף הדונאט כדי לסנן (Streamlit לא מעביר לחיצה על pie; דורש רכיב מותאם). ב-MVP: כפתורי מקרא (PHASE 08B)
 
 ## Compliance ואבטחה
 - [ ] User login ו-roles

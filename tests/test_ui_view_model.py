@@ -138,6 +138,7 @@ def test_category_colours_and_labels():
 
 # --- Glossary ------------------------------------------------------------------------------
 REQUIRED_TERMS = [
+    "QC",
     "SPC",
     "I",
     "MR",
@@ -146,6 +147,8 @@ REQUIRED_TERMS = [
     "LCL",
     "MR-bar",
     "UCL_MR",
+    "CL_MR",
+    "LCL_MR",
     "LSL",
     "USL",
     "OOT",
@@ -164,7 +167,7 @@ def test_every_term_is_bilingual(abbr):
     assert HEBREW.search(term.name_he) and HEBREW.search(term.he)
 
 
-@pytest.mark.parametrize("alias", ["UCL_I", "LCL_I", "CL_MR", "LCL_MR"])
+@pytest.mark.parametrize("alias", ["UCL_I", "LCL_I", "CL_I"])
 def test_aliases_resolve(alias):
     assert glossary.lookup(alias).abbr in REQUIRED_TERMS
 
@@ -195,7 +198,7 @@ def test_brand_folder_is_ignored_by_git():
 
 
 @pytest.mark.parametrize(
-    "name", ["logo_placeholder.svg", "flask.svg", "chromatogram.svg", "molecule.svg"]
+    "name", ["logo_placeholder.svg", "flask.svg", "chromatogram.svg", "molecule.svg", "hplc.svg"]
 )
 def test_bundled_svgs_are_local_and_safe(name):
     text = (assets.ASSET_DIR / name).read_text(encoding="utf-8")
@@ -206,7 +209,7 @@ def test_bundled_svgs_are_local_and_safe(name):
 def test_css_has_reduced_motion_and_slow_pulse():
     css = (ROOT / "src/qc_oot_monitor/ui/styles.css").read_text(encoding="utf-8")
     assert "@media (prefers-reduced-motion: reduce)" in css
-    assert "animation: glow 3s ease-in-out infinite" in css
+    assert "glow 3s ease-in-out .5s infinite" in css  # slow pulse, no flashing
     assert "@import" not in css and "url(http" not in css  # no web fonts or CDN
 
 
@@ -219,3 +222,126 @@ def test_formulas_in_hebrew_are_isolated_left_to_right():
     for abbr in ("MR", "UCL", "LCL", "MR-bar", "UCL_MR"):
         he = glossary.lookup(abbr).he
         assert "\u2066" in he and "\u2069" in he, abbr
+
+
+# --- Phase 08B -----------------------------------------------------------------------------
+def test_glossary_has_eighteen_terms_and_principles():
+    assert len(glossary.TERMS) == 18
+    assert len(glossary.PRINCIPLES) == 5
+    text = " ".join(en for en, _ in glossary.PRINCIPLES)
+    for phrase in (
+        "not specification limits",
+        "within specification",
+        "not proof",
+        "single-point",
+        "stay fixed",
+    ):
+        assert phrase in text
+    for topic in glossary.TOPICS:
+        assert topic.example_en and HEBREW.search(topic.example_he)
+
+
+def test_investigation_steps_make_no_decision():
+    assert len(glossary.INVESTIGATION_STEPS) == 6
+    note = glossary.INVESTIGATION_NOTE[0]
+    assert "does not identify a root cause" in note
+    for en, he in glossary.INVESTIGATION_STEPS:
+        assert HEBREW.search(he)
+        assert not any(w in en.lower() for w in ("reject", "release the", "retest"))
+
+
+@pytest.mark.parametrize(
+    ("i_sig", "mr_sig", "oos", "kind"),
+    [
+        (False, False, False, "NORMAL"),
+        (True, False, False, "I_ONLY"),
+        (False, True, False, "MR_ONLY"),
+        (True, True, False, "I_AND_MR"),
+        (False, False, True, "OOS_ONLY"),
+        (True, False, True, "OOT_AND_OOS"),
+        (False, True, True, "OOT_AND_OOS"),
+        (True, True, True, "OOT_AND_OOS"),
+    ],
+)
+def test_signal_type_covers_all_eight_flag_combinations(i_sig, mr_sig, oos, kind):
+    assert vm.signal_type({"i_signal": i_sig, "mr_signal": mr_sig, "oos": oos}) == kind
+
+
+def test_signal_types_of_reference_dataset(result):
+    kinds = [vm.signal_type(r) for _, r in result.flags.iterrows()]
+    assert kinds.count("MR_ONLY") == 3 and kinds.count("I_AND_MR") == 2
+    assert kinds.count("OOT_AND_OOS") == 1 and kinds.count("NORMAL") == 14
+
+
+@pytest.mark.parametrize(
+    ("counts", "code"),
+    [
+        ({"NORMAL": 20, "OOT": 0, "OOS": 0, "OOT_AND_OOS": 0}, "NO_DEVIATIONS"),
+        ({"NORMAL": 15, "OOT": 5, "OOS": 0, "OOT_AND_OOS": 0}, "STATISTICAL_SIGNALS"),
+        ({"NORMAL": 19, "OOT": 0, "OOS": 1, "OOT_AND_OOS": 0}, "SPEC_DEVIATION"),
+        ({"NORMAL": 14, "OOT": 5, "OOS": 0, "OOT_AND_OOS": 1}, "SPEC_DEVIATION"),
+    ],
+)
+def test_monitoring_status_is_derived_from_counts(counts, code):
+    status = vm.monitoring_status(counts)
+    assert status.code == code
+    assert "Cp" not in status.text and "release" not in status.text.lower()
+
+
+def test_distribution_counts_and_percentages(result):
+    shares = vm.distribution(result.counts)
+    assert [(s.category, s.count) for s in shares] == [
+        ("NORMAL", 14),
+        ("OOT", 5),
+        ("OOS", 0),
+        ("OOT_AND_OOS", 1),
+    ]
+    assert [round(s.percent, 1) for s in shares] == [70.0, 25.0, 0.0, 5.0]
+    assert round(sum(s.percent for s in shares), 9) == 100.0
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "n"),
+    [
+        ({"i_signal": "Yes"}, 3),
+        ({"mr_signal": "Yes"}, 6),
+        ({"spec_violation": "Yes"}, 1),
+        ({"mr_signal": "Yes", "i_signal": "No"}, 3),
+        ({"spec_violation": "No"}, 19),
+    ],
+)
+def test_signal_filters(result, kwargs, n):
+    assert len(vm.filter_flags(result.flags, None, "", **kwargs)) == n
+
+
+def test_unknown_filter_option_is_rejected(result):
+    with pytest.raises(ValueError):
+        vm.filter_flags(result.flags, None, "", i_signal="maybe")
+
+
+def test_zoom_window_and_hidden_observations(result):
+    lim = result.gate.limits
+    window = vm.zoom_range(lim.i_lcl, lim.i_ucl)
+    assert window[0] < lim.i_lcl and window[1] > lim.i_ucl
+    points = list(zip(result.data["Sample_ID"], result.data["Result"].astype(float), strict=True))
+    hidden = vm.outside_view(points, window)
+    assert [sid for sid, _ in hidden] == ["SYN-045"]  # still in the data, only not visible
+    assert len(points) == 50
+
+
+def test_mr_zoom_window(result):
+    low, high = vm.mr_zoom_range(result.gate.limits.mr_ucl)
+    assert low < 0 < result.gate.limits.mr_ucl < high
+
+
+def test_alert_carries_flags_and_direction(result):
+    alert = vm.build_alerts(result.flags)[0]
+    assert (alert.i_signal, alert.mr_signal, alert.oos) == (True, True, True)
+    assert alert.signal_type == "OOT_AND_OOS"
+    summary = vm.breach_summary(alert.breaches[0])
+    assert summary.startswith("Result 95.700 ▼ below LCL_I") and summary.endswith("pp")
+
+
+def test_previous_observation_fields(result):
+    row = result.flags.loc[result.flags["Sample_ID"] == "SYN-046"].iloc[0]
+    assert row["previous_sample_id"] == "SYN-045" and row["previous_result"] == 95.7

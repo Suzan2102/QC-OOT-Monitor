@@ -29,9 +29,18 @@ class Topic:
     he: str
     why_en: str
     why_he: str
+    example_en: str = ""
+    example_he: str = ""
 
 
 TERMS: dict[str, Term] = {
+    "QC": Term(
+        "QC",
+        "Quality Control",
+        "בקרת איכות",
+        "Laboratory testing that checks whether a product meets its requirements.",
+        "בדיקות מעבדה שבודקות אם מוצר עומד בדרישות שלו.",
+    ),
     "SPC": Term(
         "SPC",
         "Statistical Process Control",
@@ -87,6 +96,20 @@ TERMS: dict[str, Term] = {
         "גבול בקרה עליון של הטווח הנע",
         "3.267 x MR-bar. A jump larger than this between two results is an MR signal.",
         "⁦3.267 x MR-bar⁩. קפיצה גדולה מזה בין שתי תוצאות היא אות MR.",
+    ),
+    "CL_MR": Term(
+        "CL_MR",
+        "Moving Range Center Line",
+        "קו מרכז של הטווח הנע",
+        "The center line of the MR chart: equal to MR-bar.",
+        "קו המרכז של גרף ה-MR: שווה ל-MR-bar.",
+    ),
+    "LCL_MR": Term(
+        "LCL_MR",
+        "Lower Moving Range Control Limit",
+        "גבול בקרה תחתון של הטווח הנע",
+        "Always 0 for moving ranges of two points, because an MR cannot be negative.",
+        "תמיד 0 עבור טווח נע של שתי נקודות, כי MR לא יכול להיות שלילי.",
     ),
     "LSL": Term(
         "LSL",
@@ -144,8 +167,6 @@ ALIASES: dict[str, str] = {
     "UCL_I": "UCL",
     "LCL_I": "LCL",
     "CL_I": "CL",
-    "CL_MR": "CL",
-    "LCL_MR": "LCL",
     "Spec": "LSL",
 }
 
@@ -164,6 +185,8 @@ TOPICS: tuple[Topic, ...] = (
         "השינוי בין שתי תוצאות עוקבות. לתוצאה הראשונה אין MR.",
         "Large jumps between consecutive samples can reveal sudden process changes.",
         "קפיצות גדולות בין דגימות עוקבות יכולות לחשוף שינוי פתאומי בתהליך.",
+        "\u2066x = 10, 12, 11, 15, 13  ->  MR = 2, 1, 4, 2 (4 values for 5 results).",
+        "\u2066x = 10, 12, 11, 15, 13  ->  MR = 2, 1, 4, 2 \u2069(4 ערכים עבור 5 תוצאות).",
     ),
     Topic(
         "Center line and average moving range",
@@ -173,6 +196,8 @@ TOPICS: tuple[Topic, ...] = (
         "הממוצע הוא הרמה הצפויה; MR-bar מודד את השונות הרגילה לטווח קצר.",
         "Together they describe how the process normally behaves.",
         "יחד הם מתארים איך התהליך מתנהג בדרך כלל.",
+        "Mean = 61 / 5 = 12.2;  MR-bar = (2 + 1 + 4 + 2) / 4 = 2.25.",
+        "הממוצע: \u206661 / 5 = 12.2\u2069; MR-bar: \u2066(2 + 1 + 4 + 2) / 4 = 2.25\u2069.",
     ),
     Topic(
         "Individuals (I) chart limits",
@@ -182,6 +207,11 @@ TOPICS: tuple[Topic, ...] = (
         "בערך 3 סטיות תקן מעל ומתחת לממוצע, לפי אומדן מ-MR-bar.",
         "A result outside these limits is unlikely by chance and deserves attention.",
         "תוצאה מחוץ לגבולות האלה לא סבירה במקרה, וכדאי לבדוק אותה.",
+        "UCL = 12.2 + 2.66 x 2.25 = 18.185;  LCL = 12.2 - 5.985 = 6.215.",
+        "\u05d2\u05d1\u05d5\u05dc \u05e2\u05dc\u05d9\u05d5\u05df: \u2066UCL = 12.2 + 2.66 x 2.25 "
+        "= 18.185\u2069; "
+        "\u05d2\u05d1\u05d5\u05dc \u05ea\u05d7\u05ea\u05d5\u05df: \u2066LCL = 12.2 - 5.985 = "
+        "6.215\u2069.",
     ),
     Topic(
         "Moving range (MR) chart limits",
@@ -191,6 +221,10 @@ TOPICS: tuple[Topic, ...] = (
         "MR מעל UCL_MR פירושו קפיצה גדולה במיוחד בין שתי תוצאות.",
         "It detects sudden shifts even when both results are inside the I limits.",
         "הוא מזהה שינוי פתאומי גם כששתי התוצאות בתוך גבולות ה-I.",
+        "UCL_MR = 3.267 x 2.25 = 7.351. A jump from 98.0 to 98.6 inside the spec can still be an "
+        "MR signal if UCL_MR is 0.4.",
+        "\u2066UCL_MR = 3.267 x 2.25 = 7.351\u2069. קפיצה מ-98.0 ל-98.6, בתוך המפרט, עדיין יכולה "
+        "להיות אות MR אם \u2066UCL_MR = 0.4\u2069.",
     ),
     Topic(
         "Baseline acceptance gate (G1-G5)",
@@ -201,6 +235,9 @@ TOPICS: tuple[Topic, ...] = (
         "הגבולות מוקפאים רק אם ה-baseline גדול מספיק, בתוך המפרט ויציב.",
         "Limits from an unstable baseline would hide real problems. No point is ever removed.",
         "גבולות מ-baseline לא יציב היו מסתירים בעיות אמיתיות. אף נקודה לא נמחקת.",
+        "29 baseline results -> G1 fails and monitoring is blocked until the baseline is "
+        "corrected outside the app.",
+        "29 תוצאות baseline: G1 נכשל, וה-monitoring חסום עד שה-baseline יתוקן מחוץ לאפליקציה.",
     ),
     Topic(
         "OOT and OOS are independent",
@@ -210,6 +247,10 @@ TOPICS: tuple[Topic, ...] = (
         "OOT משתמש בגבולות הבקרה הקפואים; OOS משתמש רק במפרט.",
         "A result can be OOT without OOS (early warning) or both (urgent).",
         "תוצאה יכולה להיות OOT בלי OOS (אזהרה מוקדמת), או שניהם (דחוף).",
+        "Spec 96-100 %, UCL 98.3: a result of 98.7 is OOT but not OOS; a result of 95.7 below LCL "
+        "is OOT and OOS.",
+        "מפרט \u206696-100 %\u2069, \u2066UCL 98.3\u2069: תוצאה של 98.7 היא OOT אבל לא OOS; תוצאה "
+        "של 95.7 מתחת ל-LCL היא OOT וגם OOS.",
     ),
     Topic(
         "Single-point rule and equality",
@@ -219,5 +260,73 @@ TOPICS: tuple[Topic, ...] = (
         "אי-שוויון חזק, דיוק מלא, בלי סף סובלנות. עיגול רק לתצוגה.",
         "The same file always gives the same flags.",
         "אותו קובץ תמיד נותן אותם דגלים.",
+        "UCL = 98.300: a result of exactly 98.300 is not flagged; 98.301 is.",
+        "\u2066UCL = 98.300\u2069: תוצאה של בדיוק 98.300 לא מסומנת; 98.301 כן.",
     ),
+)
+
+
+# Key principles shown in the Knowledge Center (Phase 08B)
+PRINCIPLES: tuple[tuple[str, str], ...] = (
+    (
+        "Statistical control limits are not specification limits. Control limits describe how "
+        "the process usually behaves; specification limits define what is acceptable.",
+        "גבולות בקרה סטטיסטיים אינם גבולות מפרט. גבולות הבקרה מתארים איך התהליך מתנהג בדרך "
+        "כלל; גבולות המפרט קובעים מה מקובל.",
+    ),
+    (
+        "A result can be within specification and still be statistically abnormal (OOT).",
+        "תוצאה יכולה להיות בתוך המפרט ובכל זאת חריגה סטטיסטית (OOT).",
+    ),
+    (
+        "An OOT signal is not proof of a manufacturing or analytical failure. It is a reason "
+        "to look more closely, following the approved quality procedures.",
+        "אות OOT אינו הוכחה לתקלה בייצור או בבדיקה. הוא סיבה לבדוק לעומק, לפי נהלי האיכות "
+        "המאושרים.",
+    ),
+    (
+        "This MVP uses single-point I and MR control-limit rules only. Run rules "
+        "(Nelson / Western Electric) are not applied.",
+        "ה-MVP משתמש רק בכללי נקודה בודדת לגבולות I ו-MR. כללי רצף "
+        "(Nelson / Western Electric) לא מופעלים.",
+    ),
+    (
+        "Control limits are calculated once from the accepted baseline and stay fixed during "
+        "monitoring.",
+        "גבולות הבקרה מחושבים פעם אחת מה-baseline המאושר, ונשארים קבועים לאורך ה-monitoring.",
+    ),
+)
+
+# Educational investigation guidance shown in View Details (never a root cause or decision)
+INVESTIGATION_STEPS: tuple[tuple[str, str], ...] = (
+    (
+        "Verify analytical result integrity (calculations, transcription, units).",
+        "לוודא את תקינות התוצאה האנליטית (חישובים, העתקה, יחידות).",
+    ),
+    (
+        "Review instrument performance (calibration, system suitability).",
+        "לבדוק את ביצועי המכשיר (כיול, system suitability).",
+    ),
+    (
+        "Review sample preparation (weighing, dilution, solutions).",
+        "לבדוק את הכנת הדוגמה (שקילה, מיהול, תמיסות).",
+    ),
+    (
+        "Compare consecutive measurements (the MR evidence).",
+        "להשוות מדידות עוקבות (הראיות של ה-MR).",
+    ),
+    (
+        "Review possible process changes (materials, equipment, operators).",
+        "לבדוק שינויים אפשריים בתהליך (חומרים, ציוד, מפעילים).",
+    ),
+    (
+        "Follow the applicable approved quality procedures.",
+        "לפעול לפי נהלי האיכות המאושרים הרלוונטיים.",
+    ),
+)
+INVESTIGATION_NOTE: tuple[str, str] = (
+    "Educational guidance only. It does not identify a root cause and does not recommend "
+    "release, rejection, retesting or production changes.",
+    "הנחיה לימודית בלבד. היא לא מזהה סיבת שורש ולא ממליצה על שחרור, פסילה, בדיקה חוזרת "
+    "או שינוי בייצור.",
 )

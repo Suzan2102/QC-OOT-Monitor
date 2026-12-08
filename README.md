@@ -198,6 +198,12 @@ python -m streamlit run app.py
 | Statistical Knowledge Center | Bilingual glossary (15 terms) and formulas |
 | About the Project | Purpose, scope, privacy, architecture |
 
+**Phase 08B refinements:** a monitoring status indicator and distribution donut on the Overview;
+zoom controls (Full view / Zoom to control limits / Reset zoom) with a warning that lists
+observations outside the zoomed view; MR tooltips with the previous and current results;
+I / MR / Spec filters with **Clear filters**; a full **View Details** investigation view; a
+**Reduce motion** switch in the sidebar; and an 18-term bilingual glossary.
+
 **Optional logo.** To show an authorised organisation logo, place it at
 `assets\brand\logo.svg` or `assets\brand\logo.png` in the project folder. This folder is
 excluded from Git. Without it, a neutral placeholder is shown. The app always states that it is

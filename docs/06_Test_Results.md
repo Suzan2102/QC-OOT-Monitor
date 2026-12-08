@@ -42,6 +42,10 @@ updated: 2026-12-05
 | 2026-12-06 | 08 (charts redesign) | `python -m pytest tests/test_charts.py -q` | 6 | 4 | ❌ מכוון: הבדיקות בדקו צבעים/תוויות ישנים. עודכנו → 12 passed |
 | 2026-12-06 | 08 (app rewrite) | `python -m pytest -q` | 220 | 2 | ❌ מכוון: בדיקות Phase 07 של המבנה הישן. נכתבו מחדש |
 | 2026-12-06 | 08 (final) | `python -m pytest -v` | 284 | 0 | + 9 regression + 46 ui_view_model + 22 app (e2e) + 2 charts |
+| 2026-12-06 | 08B (baseline) | `python -m pytest tests/test_regression.py -q` | 9 | 0 | לפני כל שינוי |
+| 2026-12-06 | 08B (charts) | `python -m pytest tests/test_charts.py -q` | 17 | 4 | ❌ מכוון: קיבוץ לפי signal type והצללה. נכתב מחדש → 21 passed |
+| 2026-12-06 | 08B (new tests) | `python -m pytest -q` | 290 / 334 | 3 / 2 | ❌ מכוון: מילון/CSS; ואז 2 ממצאים אמיתיים (97.696 ב-docstring, דוגמה עברית בלי עברית). תוקנו |
+| 2026-12-06 | 08B (final) | `python -m pytest -v` | 336 | 0 | 21 charts, 75 ui_view_model, 36 app, 9 regression |
 
 ## Lint & format (Ruff)
 
@@ -69,6 +73,9 @@ updated: 2026-12-05
 | 2026-12-06 | 08 | `python -m ruff check .` | ❌ בדרך: E501 ×6, I001 ×1. אחרי תיקון: `All checks passed!` |
 | 2026-12-06 | 08 | `python -m ruff format --check .` | `46 files already formatted` |
 | 2026-12-06 | 08 | `python -m pip check` | `No broken requirements found.` |
+| 2026-12-06 | 08B | `python -m ruff check .` | בדרך: E501 (שורות ארוכות במילון ובקומפוננטה). סופי: `All checks passed!` |
+| 2026-12-06 | 08B | `python -m ruff format --check .` | `46 files already formatted` |
+| 2026-12-06 | 08B | `python -m pip check` | `No broken requirements found.` |
 
 ## PHASE 03 – generator execution (actual)
 
@@ -140,6 +147,24 @@ Validation 0 · gate passed · 20 monitoring rows: **12 NORMAL, 7 OOT, 1 OOT_AND
 | בחירת נקודה בגרף I | כרטיס הפרטים של SYN-045 |
 | קובץ לא תקין אחרי תקין | התוצאות נמחקו מיד; אחרי Run: 2 שגיאות (V07 שורה 2, V08 שורה 5), סטטוס "Validation failed" |
 | בעיות שתוקנו בדרך | E-007 (CSS לא נטען), E-008 (אייקונים כטקסט), כרטיס בתוך כרטיס, שם קובץ לא קריא, נוסחה הפוכה בעברית |
+
+## PHASE 08B – UI checks (actual)
+**רגרסיה על `%USERPROFILE%\QC_DATA\DEMO-P01\QC_OOT_Demo_Purity.xlsx` (קריאה לזיכרון):** limits identical (full precision) **True** · 20 rows identical incl. explanation **True** · gate identical **True** · 14/5/0/1/20 · CL 98.004, LCL_I 97.696, UCL_I 98.311, MR-bar 0.116, UCL_MR 0.377, n = 30.
+
+בדפדפן (עותק זמני, נמחק בסוף):
+
+| Check | Result |
+|---|---|
+| שרת | `127.0.0.1:8501` בלבד |
+| Overview | SPECIFICATION DEVIATION — INVESTIGATION REQUIRED; KPI 14/5/0/1/20; דונאט 70.0 % |
+| לחיצה על פרוסה בדונאט | ❌ לא מעבירה אירוע ל-Python (צפוי). הקוד הוסר; כפתורי המקרא עובדים (בדיקה אוטומטית) |
+| כרטיס התראה | I signal: yes · MR signal: yes · Spec: outside; ▼ LCL_I 97.696 by 1.996 pp; ▲ UCL_MR 0.377 by 2.023 pp; ▼ LSL 96.000 by 0.300 pp |
+| גרף I | ערכים ליד הקווים, הצללה, קו monitoring, 3 טבעות "MR only" בתוך גבולות I |
+| זום I | חלון סביב הגבולות + אזהרה "1 observation(s) outside the zoomed view … SYN-045 (95.700 %)" |
+| View Details SYN-045 | מידע (DEMO-P01, Purity), סרגל מיקום עם 95.7 משמאל ל-LSL, 3 הערכות, "Previous: SYN-044 = 98.100 %", MR = 2.400 pp |
+| גרף MR | צבע לפי אות MR; tooltip SYN-046: Previous SYN-045 = 95.700, Current 98.020, MR 2.320, UCL_MR 0.377, deviation 1.943, MR signal yes, OOT only |
+| Deviation Investigation | מסנני I/MR/Spec, Clear filters, "20 of 20" |
+| **דורש אישור ידני שלך** | מראה כללי, Reduce motion בעין, וכל הסקציות עם הקובץ המקורי מ-`QC_DATA` |
 
 ## Documentation checks (PHASE 02)
 

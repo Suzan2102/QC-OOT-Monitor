@@ -44,3 +44,35 @@ CATEGORY_SHORT: dict[str, str] = {
     "OOS": "OOS",
     "OOT_AND_OOS": "OOT+OOS",
 }
+
+# Signal types (Phase 08B): a finer, display-only view of the existing flags.
+# They are derived from i_signal / mr_signal / oos; the stored category does not change.
+SIGNAL_TYPE_LABELS: dict[str, str] = {
+    "NORMAL": "Normal",
+    "I_ONLY": "I signal only",
+    "MR_ONLY": "MR signal only",
+    "I_AND_MR": "I + MR signals",
+    "OOS_ONLY": "OOS only",
+    "OOT_AND_OOS": "OOT & OOS",
+}
+SIGNAL_TYPE_STYLE: dict[str, tuple[str, str]] = {  # (colour, Plotly marker symbol)
+    "NORMAL": (CATEGORY_COLORS["NORMAL"], "circle"),
+    "I_ONLY": (CATEGORY_COLORS["OOT"], "diamond"),
+    "MR_ONLY": (CATEGORY_COLORS["OOT"], "circle-open"),
+    "I_AND_MR": (CATEGORY_COLORS["OOT"], "star-diamond"),
+    "OOS_ONLY": (CATEGORY_COLORS["OOS"], "square"),
+    "OOT_AND_OOS": (CATEGORY_COLORS["OOT_AND_OOS"], "x"),
+}
+SIGNAL_TYPE_SHORT: dict[str, str] = {
+    "NORMAL": "",
+    "I_ONLY": "I",
+    "MR_ONLY": "MR only",
+    "I_AND_MR": "I+MR",
+    "OOS_ONLY": "OOS",
+    "OOT_AND_OOS": "OOT+OOS",
+}
+MR_SIGNAL_COLOR = CATEGORY_COLORS["OOT"]
+MR_OK_COLOR = "#5EAAA8"
+BASELINE_PHASE_FILL = "rgba(100, 116, 139, 0.06)"
+MONITORING_PHASE_FILL = "rgba(20, 184, 166, 0.06)"
+MONITORING_LINE_COLOR = "rgba(15, 118, 110, 0.35)"

@@ -175,6 +175,24 @@ python -m streamlit run app.py
 
 ---
 
+## Phase 08B – Final professional UI/UX refinement ✅ Done (pending final approval)
+**Objective:** Refine the approved Phase 08 dashboard without changing any statistical result (D-025).
+- [x] Regression first: snapshot tests and the real `QC_OOT_Demo_Purity.xlsx` compared at full precision (limits, gate, 20 rows incl. explanations)
+- [x] `detection.py` (additive): `previous_sample_id`, `previous_result` - the observation each MR was calculated from
+- [x] Overview: monitoring status indicator, distribution donut with counts and percentages, clickable legend buttons
+- [x] Alerts: I / MR / Spec yes-no tags, ▲▼ direction, deviation in percentage points; full explanation moved to View Details
+- [x] I chart: monitoring line, phase shading, values beside CL/UCL/LCL/LSL/USL, six signal types (MR-only shown as a ring inside the I limits), Full view / Zoom / Reset zoom with a hidden-observations warning
+- [x] MR chart: monitoring line, phase shading, values beside lines, "Moving Range (percentage points)", colour by the actual MR signal, previous/current tooltip, zoom
+- [x] Deviation Investigation: I / MR / Spec filters, Clear filters, match count, Back buttons; KPI links reset signal filters
+- [x] View Details: sample information, result-position scale, three evidence blocks, previous vs current comparison, educational investigation steps
+- [x] Knowledge Center: 18 terms, 5 key principles, examples, illustration; Reduce motion switch; HPLC SVG
+- [x] Tests: 336 passed (52 new); manual browser check
+
+**Acceptance:** all tests pass; reference values unchanged; no reference value written in the app code.
+**Git checkpoint:** Branch `phase/08b-ui-refinement` (from `b9f1e97`). Commit (by the user) `Phase 08B: final UI/UX refinement`.
+
+---
+
 ## Phase 09 – End-to-end testing, final documentation and review
 **Objective:** A complete MVP that can be presented.
 - [ ] End-to-end tests: synthetic file → validation → gate → limits → flags, compared to the expected values

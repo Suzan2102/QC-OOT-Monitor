@@ -11,7 +11,7 @@ from collections.abc import Iterable
 
 import streamlit as st
 
-from qc_oot_monitor.ui.view_model import CATEGORY_ORDER, SECTIONS
+from qc_oot_monitor.ui.view_model import CATEGORY_ORDER, SECTIONS, ZOOM_FULL
 
 RESULT_KEY = "analysis_result"
 DIGEST_KEY = "analysis_digest"
@@ -21,6 +21,12 @@ NAV_KEY = "nav"
 FILTER_KEY = "dev_filter"
 QUERY_KEY = "dev_query"
 SELECTED_KEY = "selected_sample"
+DEV_I_KEY = "dev_i_signal"
+DEV_MR_KEY = "dev_mr_signal"
+DEV_SPEC_KEY = "dev_spec"
+REDUCE_MOTION_KEY = "reduce_motion"
+ZOOM_KEYS = {"i": "zoom_i", "mr": "zoom_mr"}
+ZOOM_NONCE_KEYS = {"i": "zoom_i_nonce", "mr": "zoom_mr_nonce"}
 
 
 def digest(raw: bytes) -> str:
@@ -40,5 +46,22 @@ def go_to(section: str, categories: Iterable[str] | None = None, query: str | No
     st.session_state[NAV_KEY] = section
     if categories is not None:
         st.session_state[FILTER_KEY] = [c for c in CATEGORY_ORDER if c in set(categories)]
+        # A KPI / alert link shows exactly its own rows: reset the signal filters.
+        for key in (DEV_I_KEY, DEV_MR_KEY, DEV_SPEC_KEY):
+            st.session_state[key] = "Any"
     if query is not None:
         st.session_state[QUERY_KEY] = query
+
+
+def clear_filters() -> None:
+    """Reset every Deviation Investigation filter (all classifications, any signal, no search)."""
+    st.session_state[FILTER_KEY] = list(CATEGORY_ORDER)
+    for key in (DEV_I_KEY, DEV_MR_KEY, DEV_SPEC_KEY):
+        st.session_state[key] = "Any"
+    st.session_state[QUERY_KEY] = ""
+
+
+def reset_zoom(chart: str) -> None:
+    """Back to the full view and discard any zoom made with the mouse (new uirevision)."""
+    st.session_state[ZOOM_KEYS[chart]] = ZOOM_FULL
+    st.session_state[ZOOM_NONCE_KEYS[chart]] = st.session_state.get(ZOOM_NONCE_KEYS[chart], 0) + 1

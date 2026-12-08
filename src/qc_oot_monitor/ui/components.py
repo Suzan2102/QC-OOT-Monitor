@@ -69,6 +69,7 @@ def hero() -> None:
         '<span class="chip">Deterministic · local only</span>'
         "</div>"
         '<div class="art" aria-hidden="true">'
+        f'<img class="hplc" src="{assets.asset_uri("hplc.svg")}" alt="">'
         f'<img class="chrom" src="{assets.asset_uri("chromatogram.svg")}" alt="">'
         f'<img class="mol" src="{assets.asset_uri("molecule.svg")}" alt="">'
         f'<img class="flask" src="{assets.asset_uri("flask.svg")}" alt="">'
@@ -172,24 +173,80 @@ def kpi_row(kpis: list[vm.Kpi]) -> None:
             )
 
 
-# --- Alert cards ---------------------------------------------------------------------------
-def alert_card(alert: vm.Alert, index: int) -> bool:
-    """One alert card. Returns True when its View details button was pressed."""
-    severity = "crit" if alert.severity == "critical" else "warn"
-    with st.container(key=f"alert_{severity}_{alert.category}_{index}"):
-        breaches = "".join(
-            f'<span class="breach"><b>{esc(b.source)}</b> · {esc(b.measured_name)} '
-            f"{vm.fmt(b.measured)} {esc(b.direction)} {term(b.limit_name)} "
-            f"{vm.fmt(b.limit_value)} · deviation <b>{vm.fmt(b.excess)}</b></span>"
-            for b in alert.breaches
+# --- Signals and status ------------------------------------------------------------------
+def signal_tags(i_signal: bool, mr_signal: bool, oos: bool) -> str:
+    """Three explicit yes/no tags: I chart, MR chart and specification."""
+    items = (
+        ("I signal", "yes" if i_signal else "no", i_signal),
+        ("MR signal", "yes" if mr_signal else "no", mr_signal),
+        ("Spec", "outside" if oos else "within", oos),
+    )
+    return "".join(
+        f'<span class="pill {"fail" if bad else "pass"}">{esc(name)}: {esc(text)}</span>'
+        for name, text, bad in items
+    )
+
+
+def status_banner(status: vm.Status) -> None:
+    icon = {"ok": "✅", "warning": "⚠️", "critical": "⛔"}[status.level]
+    st.html(
+        f'<div class="status-banner {status.level}" role="status">'
+        f'<span class="status-icon" aria-hidden="true">{icon}</span>'
+        f'<div><div class="status-title">{esc(status.text)}</div>'
+        '<div class="status-note">Derived only from the classifications below. It is not a '
+        "release decision, a capability index (Cp/Cpk) or a validation statement.</div></div></div>"
+    )
+
+
+def back_buttons(prefix: str, results: bool = True) -> None:
+    left, right, _ = st.columns([1, 1, 3])
+    left.button(
+        "Back to Overview",
+        key=f"{prefix}_back_overview",
+        icon=":material/arrow_back:",
+        on_click=state.go_to,
+        args=("Overview",),
+        width="stretch",
+    )
+    if results:
+        right.button(
+            "Back to Results",
+            key=f"{prefix}_back_results",
+            icon=":material/table_view:",
+            on_click=state.go_to,
+            args=("Deviation Investigation",),
+            width="stretch",
         )
+
+
+# --- Alert cards ---------------------------------------------------------------------------
+def _breach_chips(breaches: tuple[vm.Breach, ...]) -> str:
+    return "".join(
+        f'<span class="breach"><b>{esc(b.source)}</b> · {esc(b.measured_name)} '
+        f"{vm.fmt(b.measured)} {vm.direction_arrow(b.direction)} {esc(b.direction)} "
+        f"{term(b.limit_name)} {vm.fmt(b.limit_value)} · deviation "
+        f"<b>{vm.fmt(b.excess)} pp</b></span>"
+        for b in breaches
+    )
+
+
+def alert_card(alert: vm.Alert, index: int) -> bool:
+    """One alert card. Returns True when its View details button was pressed.
+
+    The card shows the numerical evidence; the full sentence explanation is in View details.
+    """
+    severity = "crit" if alert.severity == "critical" else "warn"
+    kind = theme.SIGNAL_TYPE_LABELS[alert.signal_type]
+    kind_html = f'<span class="alert-type">{esc(kind)}</span>' if kind != alert.title else ""
+    with st.container(key=f"alert_{severity}_{alert.category}_{index}"):
         st.html(
             '<div class="alert-top">'
             f'<span class="alert-id">{esc(alert.sample_id)}</span>'
             f'<span class="alert-date">{esc(alert.date)}</span>{category_pill(alert.category)}'
+            f"{kind_html}"
             f'<span class="alert-result">{vm.fmt(alert.result)} {esc(config.UNIT)}</span></div>'
-            f'<div class="breaches">{breaches}</div>'
-            f'<div class="reason">{esc(alert.explanation)}</div>'
+            f'<div class="tags">{signal_tags(alert.i_signal, alert.mr_signal, alert.oos)}</div>'
+            f'<div class="breaches">{_breach_chips(alert.breaches)}</div>'
         )
         return st.button(
             "View details",
@@ -200,32 +257,21 @@ def alert_card(alert: vm.Alert, index: int) -> bool:
 
 
 def sample_detail(row: dict) -> None:
-    """Detail card for one monitoring row (used by the dialog and chart selection)."""
+    """Compact detail card for one monitoring row (used under the charts)."""
     category = str(row["category"])
-    breaches = vm.breaches_for(row)
-    signals = [
-        ("I signal", bool(row["i_signal"])),
-        ("MR signal", bool(row["mr_signal"])),
-        ("Spec violation (OOS)", bool(row["oos"])),
-    ]
-    signal_html = " ".join(
-        f'<span class="pill {"fail" if on else "pass"}">{esc(name)}: {"yes" if on else "no"}</span>'
-        for name, on in signals
-    )
-    breach_rows = "".join(
-        f"<li>{esc(b.source)}: {esc(b.measured_name)} {vm.fmt(b.measured)} is {esc(b.direction)} "
-        f"{term(b.limit_name)} {vm.fmt(b.limit_value)} by <b>{vm.fmt(b.excess)}</b></li>"
-        for b in breaches
-    )
+    kind = vm.signal_type(row)
+    breach_rows = "".join(f"<li>{esc(vm.breach_summary(b))}</li>" for b in vm.breaches_for(row))
     st.html(
         '<div class="card">'
         f'<div class="alert-top"><span class="alert-id">{esc(row[config.COL_SAMPLE_ID])}</span>'
         f'<span class="alert-date">{esc(vm.fmt_date(row[config.COL_DATE]))}</span>'
         f"{category_pill(category)}"
+        f'<span class="alert-type">{esc(theme.SIGNAL_TYPE_LABELS[kind])}</span>'
         f'<span class="alert-result">{vm.fmt(row[config.COL_RESULT])} '
         f"{esc(config.UNIT)}</span></div>"
-        f'<p class="stat-note">{term("MR")} {vm.fmt(row["MR"])}</p>'
-        f"<p>{signal_html}</p>"
+        f'<p class="stat-note">Previous: {esc(row["previous_sample_id"])} = '
+        f"{vm.fmt(row['previous_result'])} % · {term('MR')} {vm.fmt(row['MR'])} pp</p>"
+        f'<div class="tags">{signal_tags(row["i_signal"], row["mr_signal"], row["oos"])}</div>'
         + (f"<ul>{breach_rows}</ul>" if breach_rows else "<p>No limit was exceeded.</p>")
         + f'<p class="reason"><b>Reason:</b> {esc(row["explanation"])}</p></div>'
     )
@@ -241,4 +287,22 @@ def baseline_detail(row: dict, mr: float | None) -> None:
         f"{esc(config.UNIT)}</span></div>"
         f'<p class="stat-note">{term("MR")} {vm.fmt(mr)} · baseline points define the '
         f"{term('Frozen limits', 'frozen limits')} and are never flagged.</p></div>"
+    )
+
+
+def evidence_card(title: str, verdict: str, bad: bool, lines: list[str]) -> str:
+    """HTML for one assessment block (I chart, MR chart or specification)."""
+    items = "".join(f"<li>{line}</li>" for line in lines)
+    return (
+        f'<div class="card evidence {"bad" if bad else "ok"}"><div class="stat-label">{title}</div>'
+        f'<div class="verdict">{esc(verdict)}</div><ul>{items}</ul></div>'
+    )
+
+
+def reduced_motion_css() -> None:
+    """Applied when the user switches on 'Reduce motion' in the sidebar."""
+    st.markdown(
+        "<style>*, *::before, *::after { animation: none !important; transition: none "
+        "!important; } .kpi-value { --kpi: var(--target); } .hero .art { display: none; }</style>",
+        unsafe_allow_html=True,
     )

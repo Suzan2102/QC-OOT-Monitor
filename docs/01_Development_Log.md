@@ -417,6 +417,42 @@ python -m streamlit run app.py
 - **מבנה CSS:** חלק מהעיצוב תלוי במבנה הפנימי של Streamlit 1.68, ועדכון גרסה בעתיד עלול לשנות אותו.
 - **אישור המנחה** ל-D-022 (MR = OOT) ול-D-024.
 
+## PHASE 08B – Final professional UI/UX refinement
+- **Date:** 2026-12-06
+- **Purpose:** ליטוש סופי של הדשבורד מאושר שלב 08, **בלי לשנות אף תוצאה סטטיסטית**.
+- **Status:** ✅ Done (מחכה לאישור סופי)
+- **Git:** המשתמשת עשתה commit לשלב 08 (`b9f1e97`). branch חדש `phase/08b-ui-refinement`. לא בוצע commit, push או merge.
+
+### Files
+| File | Change |
+|---|---|
+| `src/qc_oot_monitor/detection.py` | תוספת: `previous_sample_id`, `previous_result` |
+| `src/qc_oot_monitor/charts.py` | קו monitoring, הצללת תקופות, ערכים ליד הקווים, 6 סוגי אותות, זום (`y_range`, `uirevision`), MR לפי אות בפועל, tooltip קודם/נוכחי, דונאט, סרגל מיקום, השוואת MR, איור לימודי |
+| `src/qc_oot_monitor/ui/view_model.py` | `signal_type`, `monitoring_status`, `distribution`, מסנני אותות, `zoom_range`, `mr_zoom_range`, `outside_view`, `breach_summary` |
+| `src/qc_oot_monitor/ui/glossary.py` | 18 מונחים (QC, CL_MR, LCL_MR), דוגמאות לכל נושא, 5 עקרונות, 6 צעדי חקירה לימודיים |
+| `src/qc_oot_monitor/ui/components.py`, `sections.py`, `state.py`, `theme.py`, `styles.css` | מחוון סטטוס, כרטיס התראה עם תגים וחצים, View Details מלא, מסננים, Back buttons, Reduce motion |
+| `src/qc_oot_monitor/ui/assets/hplc.svg` | **חדש** |
+| `app.py` | מתג Reduce motion |
+| `tests/test_charts.py` (21), `test_ui_view_model.py` (75), `test_app.py` (36) | עודכנו/הורחבו |
+| `PLAN.md`, `README.md`, `SPEC.md`, `docs/TEST_PLAN.md`, `docs/08_V2_Backlog.md` | עודכנו |
+
+### Verification (actual)
+- **רגרסיה לפני כל שינוי:** `9 passed`. גם הקובץ האמיתי ב-`QC_DATA` הושווה ל-snapshot: זהה.
+- **אחרי:** הקובץ האמיתי שוב זהה **בדיוק מלא** (גבולות, gate, 20 שורות כולל הסבר). תצוגה: CL 98.004, LCL_I 97.696, UCL_I 98.311, MR-bar 0.116, UCL_MR 0.377, n = 30; 14/5/0/1.
+- **pytest:** `336 passed`. **Ruff:** נקי, `46 files already formatted`. **pip check:** תקין.
+- **בדיקות שנכשלו בדרך:** 4 בדיקות גרפים (מבנה ישן, מכוון); 3 בדיקות מילון/CSS (מכוון); 2 ממצאים אמיתיים מבדיקות חדשות: (1) המספר 97.696 הופיע בדוגמה בתוך docstring; (2) דוגמה "בעברית" בלי מילה עברית. שניהם תוקנו.
+- **בדפדפן:** ראו [[06_Test_Results#PHASE 08B – UI checks (actual)]].
+
+### Decisions
+[[03_Decision_Log#D-025 – Final UI/UX refinement (PHASE 08B)]]
+
+### Unresolved issues
+- **לחיצה על פרוסה בדונאט לא אפשרית ב-Streamlit.** הוסר קוד שניסה לעשות זאת; כפתורי המקרא עושים את הסינון (נוסף ל-[[08_V2_Backlog]]).
+- **תוויות בגרף I** ("I+MR", "MR only") יכולות לחפוף כשנקודות קרובות.
+- **"Reduce motion"** מסתיר את האיורים המונפשים, כי אי אפשר לעצור אנימציה בתוך תמונת SVG מבחוץ.
+- **לוגו הארגון:** עדיין placeholder ניטרלי עד שיסופק קובץ מורשה.
+- **אישור המנחה:** D-022, D-024, D-025.
+
 ---
 
 ## תבנית לשלב חדש (Phase template)

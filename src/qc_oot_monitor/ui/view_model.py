@@ -89,15 +89,34 @@ def build_kpis(counts: dict[str, int]) -> list[Kpi]:
 
 
 # --- Filtering -----------------------------------------------------------------------------
-def filter_flags(
-    flags: pd.DataFrame, categories: Iterable[str] | None = None, query: str = ""
-) -> pd.DataFrame:
-    """Rows whose category is selected and whose Sample_ID contains `query` (case-insensitive).
+SIGNAL_FILTER_OPTIONS: tuple[str, ...] = ("Any", "Yes", "No")
 
-    The query is plain text (not a regular expression). The input is not modified.
+
+def filter_flags(
+    flags: pd.DataFrame,
+    categories: Iterable[str] | None = None,
+    query: str = "",
+    *,
+    i_signal: str = "Any",
+    mr_signal: str = "Any",
+    spec_violation: str = "Any",
+) -> pd.DataFrame:
+    """Rows matching the classification, the three signal filters and the Sample_ID search.
+
+    Signal filters take "Any", "Yes" or "No". The query is plain text (not a regular
+    expression), case-insensitive. The input is not modified.
     """
     selected = set(CATEGORY_ORDER if categories is None else categories)
     mask = flags["category"].isin(selected)
+    for column, choice in (
+        ("i_signal", i_signal),
+        ("mr_signal", mr_signal),
+        ("oos", spec_violation),
+    ):
+        if choice not in SIGNAL_FILTER_OPTIONS:
+            raise ValueError(f"Unknown filter option: {choice}")
+        if choice != "Any":
+            mask &= flags[column].astype(bool) == (choice == "Yes")
     text = query.strip().lower()
     if text:
         mask &= flags[config.COL_SAMPLE_ID].astype(str).str.lower().str.contains(text, regex=False)
@@ -130,6 +149,10 @@ class Alert:
     color: str
     breaches: tuple[Breach, ...]
     explanation: str
+    i_signal: bool = False
+    mr_signal: bool = False
+    oos: bool = False
+    signal_type: str = "NORMAL"
 
 
 def _present(value: object) -> bool:
@@ -204,6 +227,10 @@ def build_alerts(flags: pd.DataFrame | None) -> list[Alert]:
                 color=theme.CATEGORY_COLORS[category],
                 breaches=breaches_for(row),
                 explanation=str(row["explanation"]),
+                i_signal=bool(row["i_signal"]),
+                mr_signal=bool(row["mr_signal"]),
+                oos=bool(row["oos"]),
+                signal_type=signal_type(row),
             )
         )
     # sorted() is stable, so file order is kept inside the same severity
@@ -213,6 +240,15 @@ def build_alerts(flags: pd.DataFrame | None) -> list[Alert]:
 def breach_text(breach: Breach) -> str:
     sign = "+" if breach.direction == "above" else "-"
     return f"{breach.limit_name} {fmt(breach.limit_value)} ({sign}{fmt(breach.excess)})"
+
+
+def breach_summary(breach: Breach) -> str:
+    """Short evidence line, e.g. 'Result 95.000 ▼ below LCL_I 97.000 by 2.000 pp'."""
+    return (
+        f"{breach.measured_name} {fmt(breach.measured)} {direction_arrow(breach.direction)} "
+        f"{breach.direction} {breach.limit_name} {fmt(breach.limit_value)} "
+        f"by {fmt(breach.excess)} pp"
+    )
 
 
 # --- Tables --------------------------------------------------------------------------------
@@ -269,3 +305,97 @@ def selected_sample_ids(points: Iterable[dict], data: pd.DataFrame) -> list[str]
             if sample_id not in found:
                 found.append(sample_id)
     return found
+
+
+# --- Signal types, status and distribution (Phase 08B) -----------------------------------
+SIGNAL_TYPE_ORDER: tuple[str, ...] = (
+    "NORMAL",
+    "I_ONLY",
+    "MR_ONLY",
+    "I_AND_MR",
+    "OOS_ONLY",
+    "OOT_AND_OOS",
+)
+
+
+def signal_type(row: pd.Series | dict) -> str:
+    """Display-only refinement of the existing flags (no new statistics)."""
+    i_sig, mr_sig, oos = bool(row["i_signal"]), bool(row["mr_signal"]), bool(row["oos"])
+    if oos:
+        return "OOT_AND_OOS" if (i_sig or mr_sig) else "OOS_ONLY"
+    if i_sig and mr_sig:
+        return "I_AND_MR"
+    if i_sig:
+        return "I_ONLY"
+    if mr_sig:
+        return "MR_ONLY"
+    return "NORMAL"
+
+
+@dataclass(frozen=True)
+class Status:
+    code: str  # "NO_DEVIATIONS", "STATISTICAL_SIGNALS" or "SPEC_DEVIATION"
+    text: str
+    level: str  # "ok", "warning" or "critical"
+
+
+def monitoring_status(counts: dict[str, int]) -> Status:
+    """Overall indicator, derived only from the existing category counts."""
+    if counts.get("OOS", 0) + counts.get("OOT_AND_OOS", 0) > 0:
+        return Status(
+            "SPEC_DEVIATION", "SPECIFICATION DEVIATION — INVESTIGATION REQUIRED", "critical"
+        )
+    if counts.get("OOT", 0) > 0:
+        return Status("STATISTICAL_SIGNALS", "STATISTICAL SIGNALS DETECTED", "warning")
+    return Status("NO_DEVIATIONS", "NO DEVIATIONS DETECTED", "ok")
+
+
+@dataclass(frozen=True)
+class Share:
+    category: str
+    label: str
+    count: int
+    percent: float
+    color: str
+
+
+def distribution(counts: dict[str, int]) -> list[Share]:
+    """Count and percentage of monitoring results per category (sums to 100 %)."""
+    total = counts.get("TOTAL", 0)
+    return [
+        Share(
+            c,
+            label(c),
+            counts.get(c, 0),
+            (100.0 * counts.get(c, 0) / total) if total else 0.0,
+            theme.CATEGORY_COLORS[c],
+        )
+        for c in CATEGORY_ORDER
+    ]
+
+
+def direction_arrow(direction: str) -> str:
+    return "▲" if direction == "above" else "▼"
+
+
+# --- Chart zoom (display range only; observations are never removed) ---------------------
+ZOOM_FULL = "Full view"
+ZOOM_LIMITS = "Zoom to control limits"
+ZOOM_OPTIONS: tuple[str, ...] = (ZOOM_FULL, ZOOM_LIMITS)
+
+
+def zoom_range(low: float, high: float, margin: float = 0.35) -> tuple[float, float]:
+    """A y-axis window around two limits, widened by `margin` x their distance."""
+    span = high - low
+    return (low - margin * span, high + margin * span)
+
+
+def outside_view(points: Iterable[tuple[str, float]], window: tuple[float, float]) -> list:
+    """(Sample_ID, value) pairs hidden by the zoom window. Nothing is deleted."""
+    low, high = window
+    return [(sid, value) for sid, value in points if value < low or value > high]
+
+
+def mr_zoom_range(ucl_mr: float) -> tuple[float, float]:
+    """MR-chart window from just below 0 to a little above UCL_MR."""
+    return (-0.05 * ucl_mr, 1.4 * ucl_mr)

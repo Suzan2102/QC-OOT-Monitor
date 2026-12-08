@@ -127,6 +127,16 @@ updated: 2026-12-05
 - **Verification:** האייקונים מוצגים נכון בדפדפן.
 - **Status:** ✅ Resolved
 
+## E-009 – טקסט עברי מ-heredoc לא תאם לקובץ
+- **Date:** 2026-12-06
+- **Phase:** [[01_Development_Log#PHASE 08B – Final professional UI/UX refinement]]
+- **Severity:** Low (כלי עבודה בלבד; הקוד תקין)
+- **Symptom:** החלפת טקסט שכלל עברית נכשלה ב-`AssertionError`, למרות שהטקסט נראה זהה.
+- **Root cause:** הטקסט העברי שהוקלד בפקודת ה-shell עבר קידוד שונה מזה שבקובץ (UTF-8).
+- **Solution:** עריכות של שורות עבריות נעשו בלי להקליד עברית: פיצול אוטומטי לפי אורך, או `\u05xx` escapes בקוד המקור.
+- **Verification:** `ruff check` נקי; הבדיקות שמוודאות אותיות עבריות במילון עוברות.
+- **Status:** ✅ Resolved
+
 ---
 
 ## תבנית לשגיאה חדשה (Error template)

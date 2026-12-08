@@ -103,6 +103,13 @@ updated: 2026-12-05
 - **Result:** ראו [[01_Development_Log#PHASE 08 – Premium UI/UX dashboard]].
 - **Lessons learned:** (1) ערכי ייחוס שלא מתאימים לנתונים הם סימן לבדוק **איזה קובץ** משמש, לפני שמשנים קוד. (2) "snapshot לפני שינוי" הוא הדרך הפשוטה להוכיח שהעיצוב לא שינה חישובים. (3) עיצוב חייבים לבדוק בדפדפן: 3 בעיות נמצאו רק שם.
 
+## P-015 – PHASE 08B: Final professional UI/UX refinement
+- **Phase:** [[01_Development_Log#PHASE 08B – Final professional UI/UX refinement]]
+- **Prompt (summary):** ליטוש בלי לבנות מחדש: דונאט ומחוון סטטוס ב-Overview; התראות עם סטטוס I/MR/Spec, כיוון וגודל; גרף I עם קו, הצללה, ערכים ליד הקווים, הבחנה בין סוגי אותות וזום; גרף MR עם tooltip קודם/נוכחי וזום; מסנני אותות ו-Clear filters; View Details עם סרגל מיקום, ראיות וצעדי חקירה לימודיים; Knowledge Center עם 18 מונחים; Reduce motion; רגרסיה מלאה מול `QC_OOT_Demo_Purity.xlsx`.
+- **Clarification:** "Approved. Phase 08 has been committed" → branch `phase/08b-ui-refinement`.
+- **Result:** ראו [[01_Development_Log#PHASE 08B – Final professional UI/UX refinement]].
+- **Lessons learned:** (1) בדיקה ש"ערכי הייחוס לא כתובים בקוד" מצאה מספר בתוך docstring. (2) כדאי לבדוק מגבלה טכנית (לחיצה על pie) בדפדפן ולהסיר קוד שלא עובד, במקום להשאיר כפתור דקורטיבי.
+
 ---
 
 ## תבנית לפרומפט חדש (Prompt template)

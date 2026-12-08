@@ -236,3 +236,115 @@ def test_ui_code_has_no_data_path_disk_writes_or_network():
         assert "http://" not in source and "https://" not in source.replace(
             "http://www.w3.org", ""
         ), path.name
+
+
+# --- Phase 08B -----------------------------------------------------------------------------
+def test_overview_status_banner_and_distribution(analysed):
+    text = html_text(analysed)
+    assert "SPECIFICATION DEVIATION — INVESTIGATION REQUIRED" in text
+    labels = [b.label for b in analysed.button if b.key and b.key.startswith("dist_")]
+    assert labels == [
+        "Normal · 14 (70.0 %)",
+        "OOT only · 5 (25.0 %)",
+        "OOS only · 0 (0.0 %)",
+        "OOT & OOS · 1 (5.0 %)",
+    ]
+    assert len(analysed.get("plotly_chart")) == 1  # the donut
+
+
+def test_distribution_legend_opens_filtered_results(analysed):
+    analysed.button(key="dist_OOT").click().run()
+    assert analysed.session_state["nav"] == "Deviation Investigation"
+    assert len(analysed.dataframe[0].value) == 5
+
+
+def test_alert_card_shows_signal_tags_and_direction(analysed):
+    text = html_text(go(analysed, "Monitoring Dashboard"))
+    assert "I signal: yes" in text and "MR signal: yes" in text and "Spec: outside" in text
+    assert "▼ below" in text and "1.996 pp" in text
+
+
+@pytest.mark.parametrize(
+    ("key", "rows"), [("dev_i_signal", 3), ("dev_mr_signal", 6), ("dev_spec", 1)]
+)
+def test_signal_filters_and_clear(analysed, key, rows):
+    go(analysed, "Deviation Investigation")
+    analysed.segmented_control(key=key).set_value("Yes").run()
+    assert len(analysed.dataframe[0].value) == rows
+    analysed.button(key="clear_filters").click().run()
+    assert len(analysed.dataframe[0].value) == 20
+    assert analysed.session_state[key] == "Any"
+
+
+def test_kpi_click_resets_signal_filters(analysed):
+    go(analysed, "Deviation Investigation")
+    analysed.segmented_control(key="dev_spec").set_value("Yes").run()
+    go(analysed, "Overview")
+    analysed.button(key="view_OOT").click().run()
+    assert analysed.session_state["dev_spec"] == "Any"
+    assert len(analysed.dataframe[0].value) == 5
+
+
+def test_view_details_shows_investigation_view(analysed):
+    go(analysed, "Monitoring Dashboard")
+    analysed.button(key="details_SYN-045_0").click().run()
+    text = html_text(analysed)
+    for part in (
+        "Sample information",
+        "DEMO-P01",
+        "Purity",
+        "Individuals chart assessment",
+        "Moving range assessment",
+        "Specification assessment",
+        "Previous: SYN-044",
+    ):
+        assert part in text
+    assert any("Suggested investigation steps" in e.label for e in analysed.expander)
+    assert len(analysed.get("plotly_chart")) >= 2  # position indicator + MR comparison
+    analysed.button(key="dialog_back_overview").click().run()
+    assert analysed.session_state["nav"] == "Overview"
+
+
+def test_zoom_hides_nothing_and_warns_then_resets(analysed):
+    go(analysed, "Individuals Chart")
+    analysed.segmented_control(key="zoom_i").set_value("Zoom to control limits").run()
+    warnings = " ".join(w.value for w in analysed.warning)
+    assert "1 observation(s) outside the zoomed view" in warnings and "SYN-045" in warnings
+    analysed.button(key="reset_zoom_i").click().run()
+    assert analysed.session_state["zoom_i"] == "Full view"
+    assert not analysed.warning
+
+
+def test_mr_zoom_lists_large_jumps(analysed):
+    go(analysed, "Moving Range Chart")
+    analysed.segmented_control(key="zoom_mr").set_value("Zoom to control limits").run()
+    warnings = " ".join(w.value for w in analysed.warning)
+    assert "outside the zoomed view" in warnings
+    assert "SYN-045" in warnings and "SYN-046" in warnings
+
+
+def test_back_to_overview_from_chart(analysed):
+    go(analysed, "Moving Range Chart")
+    analysed.button(key="mr_chart_back_overview").click().run()
+    assert analysed.session_state["nav"] == "Overview"
+
+
+def test_reduce_motion_toggle_disables_animation(analysed):
+    analysed.sidebar.toggle(key="reduce_motion").set_value(True).run()
+    css = " ".join(m.value for m in analysed.markdown)
+    assert "animation: none !important" in css and ".hero .art { display: none; }" in css
+
+
+def test_knowledge_center_lists_eighteen_terms(analysed):
+    text = html_text(go(analysed, "Statistical Knowledge Center"))
+    assert "(18)" in text and "Key principles" in text
+    for abbr in ("QC", "CL_MR", "LCL_MR", "MR-bar", "Frozen limits"):
+        assert f"<b>{abbr}</b>" in text
+
+
+def test_reference_values_are_not_hardcoded_in_the_app():
+    files = [ROOT / "app.py", *(ROOT / "src" / "qc_oot_monitor").rglob("*.py")]
+    for path in files:
+        source = path.read_text(encoding="utf-8")
+        for value in ("98.004", "97.696", "98.311", "0.116", "0.377"):
+            assert value not in source, f"{value} in {path.name}"

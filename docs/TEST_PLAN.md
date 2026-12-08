@@ -178,6 +178,23 @@ updated: 2026-12-05
 | T-APP-E2E | `test_app.py` (22, AppTest): העלאה → Run → כל 9 הסקציות; לחיצת KPI → טבלה מסוננת (14/5/0/1/20); View details → dialog → ניווט; חיפוש; קובץ לא תקין מחליף תוצאות; החלפה/הסרה מנקה; gate נכשל; Sample_ID עם HTML עובר escaping | ✅ |
 | M-UI | בדיקה בדפדפן עם `QC_OOT_Demo_Purity.xlsx` | ראו [[06_Test_Results]] | ✅ |
 
+## 8b. Final UI/UX refinement (PHASE 08B) – מומש
+| ID | Test | Expected | Status |
+|---|---|---|---|
+| T-08B-01 | רגרסיה: snapshot + הקובץ האמיתי (דיוק מלא) | גבולות, gate, 20 שורות (כולל הסבר) זהים | ✅ |
+| T-08B-02 | `previous_sample_id`/`previous_result` | ה-MR הראשון מול ה-baseline האחרון; SYN-046 ← SYN-045 | ✅ |
+| T-08B-03 | signal type: כל 8 הצירופים | NORMAL, I_ONLY, MR_ONLY, I_AND_MR, OOS_ONLY, OOT_AND_OOS | ✅ |
+| T-08B-04 | מחוון סטטוס ודונאט | נגזרים מהספירות; 70.0 / 25.0 / 0.0 / 5.0 % | ✅ |
+| T-08B-05 | סינון I / MR / Spec + Clear filters | 3 / 6 / 1 שורות; ניקוי → 20 | ✅ |
+| T-08B-06 | KPI מאפס מסנני אותות | אחרי Spec=Yes, לחיצה על OOT מציגה 5 | ✅ |
+| T-08B-07 | זום I ו-MR + Reset | אזהרה עם SYN-045 (I) ו-SYN-045/046 (MR); אחרי Reset אין אזהרה; אף נקודה לא נמחקת | ✅ |
+| T-08B-08 | גרפים | קו monitoring, הצללה, ערכים ליד הקווים, טבעת MR only בתוך גבולות I, MR לפי אות בפועל, tooltip עם קודם/נוכחי | ✅ |
+| T-08B-09 | View Details | מידע, סרגל מיקום שלא חותך תוצאה (95.7, 98.0, 101.5), שלוש הערכות, השוואת MR, צעדי חקירה | ✅ |
+| T-08B-10 | Knowledge Center | 18 מונחים, 5 עקרונות, דוגמאות בעברית | ✅ |
+| T-08B-11 | Reduce motion | CSS שמבטל אנימציה ומסתיר איורים מונפשים | ✅ |
+| T-08B-12 | ערכי הייחוס לא כתובים בקוד | 98.004 / 97.696 / 98.311 / 0.116 / 0.377 לא מופיעים ב-`app.py` וב-`src/` | ✅ |
+| M-08B | בדיקה בדפדפן עם `QC_OOT_Demo_Purity.xlsx` | ראו [[06_Test_Results]] | ✅ |
+
 ## 9. End-to-end (PHASE 09)
 
 | ID | Test | Expected | AC |

@@ -135,7 +135,7 @@ h1, h2, h3 { color: var(--navy); letter-spacing: -0.01em; }
 @keyframes kpi-count { from { --kpi: 0; } to { --kpi: var(--target); } }
 
 /* ---- Alerts -------------------------------------------------------------------------- */
-.alert-panel-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 14px; margin: 6px 0 10px;
+.alert-panel-head { display: block; line-height: 1.7; padding: 12px 16px; border-radius: 14px; margin: 6px 0 10px;
   background: linear-gradient(90deg, #FEF2F2, #FFF7ED); border: 1px solid #FECACA; color: #7F1D1D; font-weight: 650; }
 [class*="st-key-alert_"] {
   background: #fff; border-radius: var(--radius); border: 1px solid var(--line); border-left: 6px solid var(--alert-color, var(--oot));
@@ -159,7 +159,7 @@ h1, h2, h3 { color: var(--navy); letter-spacing: -0.01em; }
   0%, 100% { box-shadow: 0 0 0 0 rgba(153, 27, 27, 0), var(--shadow); }
   50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, .14), var(--shadow); }
 }
-[class*="st-key-alert_crit_"] { animation: glow 3s ease-in-out infinite; }
+[class*="st-key-alert_crit_"] { animation: fade-up .45s ease both, glow 3s ease-in-out .5s infinite; }
 
 /* ---- Badges & tooltips --------------------------------------------------------------- */
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .75rem; font-weight: 700; color: #fff; }
@@ -188,6 +188,40 @@ h1, h2, h3 { color: var(--navy); letter-spacing: -0.01em; }
 .nav-card { min-height: 112px; }
 .nav-card .t { font-weight: 700; color: var(--navy); }
 .nav-card .d { color: var(--slate); font-size: .85rem; }
+
+
+/* ---- Phase 08B additions --------------------------------------------------------------- */
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.card, .hero, .status-banner, [class*="st-key-kpi_"], [class*="st-key-alert_warn_"] { animation: fade-up .45s ease both; }
+
+.status-banner { display: flex; gap: 14px; align-items: center; padding: 14px 18px; border-radius: 16px;
+  margin: 0 0 14px; border: 1px solid var(--line); box-shadow: var(--shadow); background: #fff; }
+.status-banner .status-icon { font-size: 1.6rem; }
+.status-banner .status-title { font-weight: 800; letter-spacing: .04em; font-size: 1.02rem; }
+.status-banner .status-note { font-size: .78rem; color: var(--slate); }
+.status-banner.ok { border-left: 8px solid var(--normal); } .status-banner.ok .status-title { color: #065F46; }
+.status-banner.warning { border-left: 8px solid var(--oot); } .status-banner.warning .status-title { color: #92400E; }
+.status-banner.critical { border-left: 8px solid var(--both); background: linear-gradient(90deg, #FEF2F2, #fff 60%); }
+.status-banner.critical .status-title { color: var(--both); }
+
+.alert-type { font-size: .78rem; color: var(--slate); font-weight: 600; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.evidence-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 6px 0; }
+.evidence { border-top: 4px solid var(--normal); }
+.evidence.bad { border-top-color: var(--oos); }
+.evidence .verdict { font-weight: 750; color: var(--navy); margin: 2px 0 6px; }
+.evidence ul { margin: 0; padding-left: 1.1rem; font-size: .84rem; }
+@media (max-width: 900px) { .evidence-grid { grid-template-columns: 1fr; } }
+.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
+.info-grid div { display: flex; flex-direction: column; gap: 2px; }
+.info-grid span { font-size: .74rem; color: var(--slate); text-transform: uppercase; letter-spacing: .05em; }
+.match-count { margin: 8px 0; color: var(--slate); font-size: .9rem; }
+.match-count b { color: var(--navy); font-size: 1.05rem; }
+.principles ol { margin: 8px 0 0 1.1rem; }
+.principles li { margin-bottom: 8px; }
+.principles li span { display: block; }
+.principles li .he-block { color: var(--slate); font-size: .86rem; }
+.hero .art img.hplc { height: 92px; }
 
 /* ---- Reduced motion: no animation at all ------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {

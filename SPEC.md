@@ -213,6 +213,8 @@ It applies to **monitoring rows only**, in file order, with the frozen limits.
   plus the structured deviation fields (Phase 08, additive): `i_limit_name`, `i_limit`, `i_excess`,
   `mr_limit`, `mr_excess`, `spec_limit_name`, `spec_limit`, `spec_excess`. They hold the exceeded
   limit and the positive excess used in the explanation, and are empty when nothing was exceeded.
+  Phase 08B adds `previous_sample_id` and `previous_result`: the observation each MR was
+  calculated from (the last baseline row for the first monitoring point).
   The input is not modified.
 - Out of scope: Nelson/Western Electric run rules, rolling windows, AI, automatic quality decisions.
 - With the demo limits (≈ 97.12–98.91 %) inside the specification, **OOS only cannot occur** in
@@ -262,6 +264,24 @@ The app runs at `http://localhost:8501`. Stop it with **Ctrl+C** in the CMD wind
   table with I signal / MR signal / Spec violation / Exceeded limits / Reason.
 - **Glossary:** an (i) tooltip in English and Hebrew next to each abbreviation; the Knowledge
   Center lists 15 terms and 7 topics with formulas.
+- **Phase 08B:**
+  - Overview status indicator derived only from the counts: *SPECIFICATION DEVIATION — INVESTIGATION
+    REQUIRED* (any OOS or OOT & OOS), *STATISTICAL SIGNALS DETECTED* (OOT only), *NO DEVIATIONS
+    DETECTED*. Not a release decision, capability index or validation statement.
+  - Distribution donut (counts, percentages, % Normal in the centre) with legend buttons that open
+    the filtered results (pie-slice clicks are not reported by Streamlit).
+  - Display-only signal types from the existing flags: Normal, I only, MR only, I + MR, OOS only,
+    OOT & OOS. MR-only points are rings inside the I limits.
+  - Charts: monitoring connecting line, baseline/monitoring shading, numerical values beside each
+    limit line, MR axis "Moving Range (percentage points)", MR points coloured by the actual MR
+    signal, Full view / Zoom to control limits / Reset zoom (y-axis window only, plus a warning
+    listing hidden observations; nothing is removed).
+  - Deviation Investigation filters: classification, I signal, MR signal, specification violation
+    (Any / Yes / No), Sample ID search, Clear filters; KPI and alert links reset the signal filters.
+  - View Details: sample information, result-position scale (LSL, LCL, CL, UCL, USL from the
+    computed values; never clips the result), I / MR / specification assessments, previous vs
+    current comparison, and six educational investigation steps that make no decision.
+  - A **Reduce motion** switch disables all animation (in addition to `prefers-reduced-motion`).
 - Colours: emerald Normal, amber OOT, red OOS, deep red OOT & OOS. Values are rounded to 3
   decimals for display only. Text from the file is HTML-escaped. All assets are local; no web fonts.
 

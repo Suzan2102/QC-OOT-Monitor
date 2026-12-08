@@ -64,6 +64,11 @@ def sidebar() -> str:
             format_func=lambda s: f"{vm.SECTION_ICONS[s]} {s}",
             label_visibility="collapsed",
         )
+        st.toggle(
+            "Reduce motion",
+            key=state.REDUCE_MOTION_KEY,
+            help="Turn off all animations (counters, pulsing alerts, illustrations).",
+        )
         st.html(
             '<div class="side-foot">Educational prototype · synthetic data only · '
             "educational QC laboratory prototype — synthetic data only. Runs locally; nothing is uploaded "
@@ -84,6 +89,8 @@ def main() -> None:
     )
     ui.inject_css()
     section = sidebar()
+    if st.session_state.get(state.REDUCE_MOTION_KEY):
+        ui.reduced_motion_css()
     ui.prototype_notice()
     sections.render(section, st.session_state.get(state.RESULT_KEY))
 

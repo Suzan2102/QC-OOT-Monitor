@@ -48,8 +48,13 @@ RESULT_COLUMNS: tuple[str, ...] = (
     "spec_limit_name",
     "spec_limit",
     "spec_excess",
+    # The observation the MR was calculated from (Phase 08B): its Sample_ID and result.
+    "previous_sample_id",
+    "previous_result",
 )
-STRUCTURED_COLUMNS: tuple[str, ...] = RESULT_COLUMNS[RESULT_COLUMNS.index("i_limit_name") :]
+STRUCTURED_COLUMNS: tuple[str, ...] = RESULT_COLUMNS[
+    RESULT_COLUMNS.index("i_limit_name") : RESULT_COLUMNS.index("previous_sample_id")
+]
 
 
 class Category(StrEnum):
@@ -221,10 +226,19 @@ def detect_monitoring(
     if baseline.empty:
         raise ValueError("No baseline rows: the first monitoring MR cannot be calculated.")
     results = monitoring[config.COL_RESULT].astype(float).tolist()
-    mrs = spc.monitoring_moving_ranges(float(baseline[config.COL_RESULT].iloc[-1]), results)
+    last_baseline = float(baseline[config.COL_RESULT].iloc[-1])
+    mrs = spc.monitoring_moving_ranges(last_baseline, results)
+    # Each MR compares a result with the observation just before it (file order).
+    previous_ids = [
+        baseline[config.COL_SAMPLE_ID].iloc[-1],
+        *monitoring[config.COL_SAMPLE_ID].tolist()[:-1],
+    ]
+    previous_results = [last_baseline, *results[:-1]]
 
     rows = []
-    for (_, row), result, mr in zip(monitoring.iterrows(), results, mrs, strict=True):
+    for (_, row), result, mr, prev_id, prev_result in zip(
+        monitoring.iterrows(), results, mrs, previous_ids, previous_results, strict=True
+    ):
         flags = classify_point(result, float(mr), gate.limits, lsl=lsl, usl=usl)
         rows.append(
             {
@@ -239,6 +253,8 @@ def detect_monitoring(
                 "category": flags.category.value,  # plain text in the table
                 "explanation": flags.explanation,
                 **{name: getattr(flags, name) for name in STRUCTURED_COLUMNS},
+                "previous_sample_id": prev_id,
+                "previous_result": prev_result,
             }
         )
     return pd.DataFrame(rows, columns=list(RESULT_COLUMNS), index=monitoring.index)
