@@ -31,7 +31,7 @@ python -m streamlit run app.py
 > [!tip] סגרי את הקבצים ב-Excel לפני ההעלאה. לעולם אל תעלי נתונים אמיתיים.
 
 ## 1. פתיחה (1 דקה)
-**מה להראות:** ה-Overview בלי קובץ: הבאנר "SYNTHETIC DATA ONLY", ה-Hero ו-"Getting started".
+**מה להראות:** ה-Overview בלי קובץ: ההודעה "Educational QC laboratory prototype — synthetic data only.", ה-Hero (איור קווי של מעבדה) ו-"Getting started".
 **מה לומר:** "זו אפליקציה מקומית שמנטרת תוצאות Purity של מוצר בדיוני אחד. היא מחשבת גבולות בקרה מ-baseline, מקפיאה אותם, ובודקת כל תוצאה חדשה מול גבולות הבקרה ומול המפרט, בנפרד. בלי AI ובלי רשת."
 
 ## 2. העלאה וניתוח (1–2 דקות)
