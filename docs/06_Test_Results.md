@@ -229,6 +229,15 @@ Fresh installation following the corrected README (clean PATH, new clone, Window
 The final privacy audit of the published history and the creation of tag `v1.0.0` follow this
 commit; their results are reported to the user and recorded in the release notes of the tag.
 
+## UI refresh – Scientific premium
+| # | Check | Result |
+|---|---|---|
+| 1 | `python -m pytest -q` | **347 passed** (336 existing + 11 new: icons, assets, CSS tokens, no emoji) |
+| 2 | `python -m ruff check .` · `python -m ruff format --check .` | `All checks passed!` · all files formatted |
+| 3 | Browser (Streamlit on localhost, synthetic demo workbook) | Overview, Baseline & Control Limits and Individuals Chart render; icons, hero and background are visible |
+| 4 | Reference values on screen | 14/5/0/1 · CL 98.004 · LCL_I 97.696 · UCL_I 98.311 · MR-bar 0.116 · UCL_MR 0.377 (unchanged) |
+| 5 | First browser run | Section icon tiles were empty → E-011 → fixed and re-checked |
+
 ## Documentation checks (PHASE 02)
 
 | Date | Check | Result |

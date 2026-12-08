@@ -14,6 +14,7 @@ import streamlit as st
 from qc_oot_monitor import config
 from qc_oot_monitor.ui import assets, glossary, state, theme
 from qc_oot_monitor.ui import view_model as vm
+from qc_oot_monitor.ui.icons import ICONS, icon
 
 CSS_PATH = Path(__file__).with_name("styles.css")
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -30,7 +31,10 @@ def esc(value: object) -> str:
 def inject_css() -> None:
     """Load the project stylesheet. `st.html` strips <style> tags, so markdown is used here;
     the CSS is a fixed project file, never content from the uploaded workbook."""
-    st.markdown(f"<style>{CSS_PATH.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
+    css = CSS_PATH.read_text(encoding="utf-8")
+    css = css.replace("__MOLECULE_PATTERN__", assets.asset_uri("molecule_pattern.svg"))
+    css = css.replace("__MOLECULE_PATTERN_DARK__", assets.asset_uri("molecule_pattern_dark.svg"))
+    st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
 
 
 def term(abbr: str, text: str | None = None) -> str:
@@ -59,35 +63,38 @@ def hero() -> None:
     logo_alt = "Organisation logo" if official else "Neutral logo placeholder"
     st.html(
         '<div class="hero">'
+        '<div class="art" aria-hidden="true">'
+        f'<img class="hero-lab" src="{assets.asset_uri("hero_lab.svg")}" alt="">'
+        "</div>"
+        '<div class="hero-content">'
         f'<img class="logo" src="{logo}" alt="{logo_alt}">'
+        '<div class="eyebrow">Statistical Quality Control · I-MR</div>'
         "<h1>QC OOT Monitor</h1>"
         '<p class="tagline">I-MR trend monitoring with independent OOT / OOS detection</p>'
         '<div class="chips">'
-        f'<span class="chip">Product {esc(config.PRODUCT)}</span>'
-        f'<span class="chip">Test {esc(config.TEST)} ({esc(config.UNIT)})</span>'
-        f'<span class="chip">Spec {config.LSL:g}-{config.USL:g} {esc(config.UNIT)}</span>'
-        '<span class="chip">Deterministic · local only</span>'
-        "</div>"
-        '<div class="art" aria-hidden="true">'
-        f'<img class="hplc" src="{assets.asset_uri("hplc.svg")}" alt="">'
-        f'<img class="chrom" src="{assets.asset_uri("chromatogram.svg")}" alt="">'
-        f'<img class="mol" src="{assets.asset_uri("molecule.svg")}" alt="">'
-        f'<img class="flask" src="{assets.asset_uri("flask.svg")}" alt="">'
-        "</div></div>"
+        f'<span class="chip">{icon("flask", 14, "#99F6E4")}Product {esc(config.PRODUCT)}</span>'
+        f'<span class="chip">{icon("molecule", 14, "#99F6E4")}Test {esc(config.TEST)} '
+        f"({esc(config.UNIT)})</span>"
+        f'<span class="chip">{icon("limits", 14, "#99F6E4")}Spec {config.LSL:g}-{config.USL:g} '
+        f"{esc(config.UNIT)}</span>"
+        f'<span class="chip">{icon("check", 14, "#99F6E4")}Deterministic · local only</span>'
+        "</div></div></div>"
     )
 
 
 def prototype_notice() -> None:
     st.html(
-        '<div class="notice" role="note">⚠️ <span>'
+        f'<div class="notice" role="note">{icon("alert", 18, "#B45309")}<span>'
         "<b>Educational QC laboratory prototype — synthetic data only.</b> "
         "Do not upload real company, product, batch or laboratory data.</span></div>"
     )
 
 
-def section_header(icon: str, title: str, subtitle: str) -> None:
+def section_header(icon_name: str, title: str, subtitle: str) -> None:
+    """Section title with a thin line icon (falls back to plain text for unknown names)."""
+    mark = icon(icon_name, 20) if icon_name in ICONS else esc(icon_name)
     st.html(
-        f'<div class="section-head"><div class="icon" aria-hidden="true">{esc(icon)}</div>'
+        f'<div class="section-head"><div class="icon" aria-hidden="true">{mark}</div>'
         f"<div><h2>{esc(title)}</h2><p>{esc(subtitle)}</p></div></div>"
     )
 
@@ -119,7 +126,7 @@ def sidebar_brand(stage: str | None) -> None:
 
 def empty_state(message: str) -> None:
     st.html(
-        '<div class="card empty"><div class="big">🧪</div>'
+        f'<div class="card empty"><div class="big">{icon("flask", 36, "#0F766E")}</div>'
         f"<p><b>No results to show yet.</b><br>{esc(message)}</p></div>"
     )
     st.button(
@@ -188,10 +195,15 @@ def signal_tags(i_signal: bool, mr_signal: bool, oos: bool) -> str:
 
 
 def status_banner(status: vm.Status) -> None:
-    icon = {"ok": "✅", "warning": "⚠️", "critical": "⛔"}[status.level]
+    name, color = {
+        "ok": ("check", "#10B981"),
+        "warning": ("alert", "#B45309"),
+        "critical": ("octagon", "#991B1B"),
+    }[status.level]
+    mark = icon(name, 26, color)
     st.html(
         f'<div class="status-banner {status.level}" role="status">'
-        f'<span class="status-icon" aria-hidden="true">{icon}</span>'
+        f'<span class="status-icon" aria-hidden="true">{mark}</span>'
         f'<div><div class="status-title">{esc(status.text)}</div>'
         '<div class="status-note">Derived only from the classifications below. It is not a '
         "release decision, a capability index (Cp/Cpk) or a validation statement.</div></div></div>"

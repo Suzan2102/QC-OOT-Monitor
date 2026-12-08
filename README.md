@@ -212,6 +212,10 @@ result against LSL, LCL, CL, UCL and USL, separate I / MR / specification assess
 previous-versus-current comparison and educational investigation steps (no automatic decision).
 A **Reduce motion** switch in the sidebar turns off all animations.
 
+**Visual style.** The hero shows an original line drawing of an analytical laboratory, section
+headers use thin line icons, and a faint molecular pattern sits behind the content. All of it
+is local SVG drawn for this project. There are no downloaded images and no network requests.
+
 **Optional logo.** An authorised organisation logo can be placed locally at
 `assets\brand\logo.svg` or `assets\brand\logo.png`. This folder is excluded from Git. Without
 it a neutral placeholder is shown.

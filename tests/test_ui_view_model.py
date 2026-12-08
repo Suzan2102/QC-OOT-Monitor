@@ -198,7 +198,17 @@ def test_brand_folder_is_ignored_by_git():
 
 
 @pytest.mark.parametrize(
-    "name", ["logo_placeholder.svg", "flask.svg", "chromatogram.svg", "molecule.svg", "hplc.svg"]
+    "name",
+    [
+        "logo_placeholder.svg",
+        "flask.svg",
+        "chromatogram.svg",
+        "molecule.svg",
+        "hplc.svg",
+        "hero_lab.svg",
+        "molecule_pattern.svg",
+        "molecule_pattern_dark.svg",
+    ],
 )
 def test_bundled_svgs_are_local_and_safe(name):
     text = (assets.ASSET_DIR / name).read_text(encoding="utf-8")
@@ -345,3 +355,46 @@ def test_alert_carries_flags_and_direction(result):
 def test_previous_observation_fields(result):
     row = result.flags.loc[result.flags["Sample_ID"] == "SYN-046"].iloc[0]
     assert row["previous_sample_id"] == "SYN-045" and row["previous_result"] == 95.7
+
+
+# --- Scientific UI refresh: icons and decorative assets ------------------------------------
+def test_line_icons_are_consistent_and_safe():
+    import base64
+
+    from qc_oot_monitor.ui.icons import ICONS, icon, svg
+
+    assert len(ICONS) >= 15
+    for name in ICONS:
+        markup = svg(name, 20, "#0F766E")
+        assert 'stroke-width="1.5"' in markup and 'viewBox="0 0 24 24"' in markup
+        assert "<script" not in markup and "href" not in markup
+        tag = icon(name, 18, "#0F766E")
+        assert tag.startswith('<img class="ico') and 'aria-hidden="true"' in tag
+        encoded = tag.split("base64,")[1].split('"')[0]
+        assert base64.b64decode(encoded).decode() == svg(name, 18, "#0F766E")
+
+
+def test_labelled_icon_is_not_hidden():
+    from qc_oot_monitor.ui.icons import icon
+
+    tag = icon("info", 16, "#000000", label="Info <x>")
+    assert 'alt="Info &lt;x&gt;"' in tag and "aria-hidden" not in tag
+
+
+def test_decorative_patterns_are_low_opacity():
+    import re as _re
+
+    for name in ("molecule_pattern.svg", "molecule_pattern_dark.svg"):
+        text = (assets.ASSET_DIR / name).read_text(encoding="utf-8")
+        opacities = [float(x) for x in _re.findall(r'(?:stroke|fill)-opacity="([0-9.]+)"', text)]
+        assert opacities and max(opacities) <= 0.08
+
+
+def test_assets_are_lightweight():
+    sizes = {p.name: p.stat().st_size for p in assets.ASSET_DIR.glob("*.svg")}
+    assert all(size < 12_000 for size in sizes.values()), sizes
+
+
+def test_neutral_mark_has_no_real_branding():
+    text = (assets.ASSET_DIR / "logo_placeholder.svg").read_text(encoding="utf-8")
+    assert "neutral placeholder" in text and "QC" in text
