@@ -210,6 +210,25 @@ Validation 0 · gate passed · 20 monitoring rows: **12 NORMAL, 7 OOT, 1 OOT_AND
 | 15 | Both GitHub repositories private (anonymous view) | ✅ 404 / 404 |
 | 16 | Documentation complete (README sections, summary, demo script, Obsidian, 153 links) | ✅ PASS |
 
+## PHASE 09 – Final release verification
+Fresh installation following the corrected README (clean PATH, new clone, Windows CMD):
+
+| # | Check | Result |
+|---|---|---|
+| 1 | `py -3.12 --version` on the development machine | not found (Python 3.12 installed via `uv`) → README fallback with the full path to `python.exe` used |
+| 2 | Plain `python` in a new CMD window | Python 3.14 → not used, as the README now states |
+| 3 | `python --version` after activating `.venv` | **Python 3.12.15** |
+| 4 | `pip install -r requirements.txt` · installed versions vs pins | exit 0 · identical |
+| 5 | `python -m pip check` | `No broken requirements found.` |
+| 6 | `python -m pytest -q` | **336 passed** |
+| 7 | `python -m ruff check .` · `python -m ruff format --check .` | `All checks passed!` · `48 files already formatted` |
+| 8 | Generator to an external path · second run without `--overwrite` | exit 0 · exit 1 (refused) |
+| 9 | Synthetic data and expected statistics (generator snapshot and reference workbook) | 10/10 PASS · CL 98.004, LCL_I 97.696, UCL_I 98.311, MR-bar 0.116, UCL_MR 0.377 · 14/5/0/1 |
+| 10 | Streamlit app | health `ok`, page HTTP 200, listening on `127.0.0.1` |
+
+The final privacy audit of the published history and the creation of tag `v1.0.0` follow this
+commit; their results are reported to the user and recorded in the release notes of the tag.
+
 ## Documentation checks (PHASE 02)
 
 | Date | Check | Result |

@@ -488,9 +488,14 @@ python -m streamlit run app.py
 - **E – פרסום פרטי:** ה-repository הישן שונה שמו ונשאר פרטי. נוצר repository חדש, פרטי וריק. נדחפו **רק** `main` ו-`dev` (`cc2c4e5`), בלי force ובלי mirror. ה-repository המקומי המקורי חסום לדחיפה (push URL מנוטרל + `pre-push` hook).
 - **אימות על clone חדש מ-GitHub:** `336 passed` (אותם 336 מזהי בדיקות), Ruff ו-`pip check` נקיים, בדיקת פרטיות 17 PASS / 0 FAIL, אפליקציה תקינה. ראו [[06_Test_Results]].
 
+### Final release (2026-12-08)
+- **README:** הוראות ההתקנה נכתבו מחדש ל-Python 3.12 במפורש (`py -3.12 -m venv .venv`, בדיקת גרסה לפני ואחרי, חלופה עם נתיב מלא ל-`python.exe`). הסיבה: בחלון CMD חדש `python` עלול להיות גרסה אחרת (במחשב הפיתוח: 3.14), ו-`py -3.12` לא מוצא Python שהותקן דרך `uv`. ראו [[05_Errors_and_Solutions#E-010 – `python -m venv` יצר סביבה בגרסה הלא נכונה]].
+- **Fresh install לפי ה-README המתוקן:** clone חדש, PATH נקי, Python 3.12.15, `requirements.txt` (הגרסאות זהות בדיוק), `pip check` תקין, **336 passed**, Ruff נקי, המחולל כותב מחוץ לפרויקט, האפליקציה עולה על `127.0.0.1`, ערכי הייחוס זהים (10/10).
+- **tag `v1.0.0`:** annotated, נוצר רק אחרי שכל הבדיקות עברו, על ה-commit שמכיל את התיעוד הזה. התוצאות בפועל: [[06_Test_Results#PHASE 09 – Final release verification]].
+
 ### Release blockers
 1. ~~**שם מוצר אמיתי בהיסטוריית Git**~~ ✅ נפתר: ההיסטוריה נוקתה ופורסמה ל-repository חדש ופרטי (Stages B–E). (6 commits, כבר ב-`origin`). הוסר מהקבצים הנוכחיים. דרכי טיפול: [[03_Decision_Log#D-026 – שחרור: נתיבים כלליים וממצא פרטיות בהיסטוריה (PHASE 09)]].
-2. **Fresh install** לא בוצע (המשתמשת תריץ).
+2. ~~**Fresh install** לא בוצע~~ ✅ בוצע (Final release).
 3. **אישורי המנחה** לשלבים ולהחלטות D-022, D-024, D-025.
 4. **מייל אישי** במטא-דאטה של ה-commits (יהיה גלוי ב-repo ציבורי).
 

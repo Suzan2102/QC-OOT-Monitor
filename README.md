@@ -247,6 +247,7 @@ Actual results of the final run (Phase 09, Windows 11, Python 3.12.15, Streamlit
 | `python -m ruff check .` | `All checks passed!` |
 | `python -m ruff format --check .` | `48 files already formatted` |
 | `python -m pip check` | `No broken requirements found.` |
+| Fresh installation (new clone, new Python 3.12 venv, `requirements.txt`, steps 1–4 above) | 336 passed · Ruff clean · app starts on `127.0.0.1` |
 
 The tests cover the generator, loading and validation, I-MR formulas with hand-calculated
 values, the baseline gate, OOT/OOS detection (all flag combinations and values exactly on a

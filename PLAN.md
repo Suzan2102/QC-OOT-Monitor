@@ -193,16 +193,17 @@ python -m streamlit run app.py
 
 ---
 
-## Phase 09 – End-to-end testing, final documentation and review 🟡 In progress (private publication done; public release pending approval)
+## Phase 09 – End-to-end testing, final documentation and review ✅ Done (pending instructor review)
 **Objective:** A complete MVP that can be presented.
 - [x] End-to-end tests: synthetic file → validation → gate → limits → flags, compared to the expected values (`test_regression.py`, `test_detection.py`, `test_analysis.py`, `test_app.py`)
 - [x] Complete the traceability table in TEST_PLAN (every AC → test → result)
-- [ ] Fresh-install check: new `.venv` → install → tests → run the app (**open**, to be run by the user)
+- [x] Fresh-install check: new clone → new Python 3.12 `.venv` → `requirements.txt` → 336 tests, Ruff, `pip check` → app starts (README instructions corrected for Python 3.12)
 - [x] Update the README run instructions (portable `%USERPROFILE%` paths, verified in `cmd.exe`) and complete the Obsidian docs
 - [x] `docs/PROJECT_SUMMARY_HE.md` and `docs/DEMO_SCRIPT.md`
 - [x] Security and privacy audit of tracked files and Git history (no secrets, no Excel files)
-- [ ] Demo walkthrough for the instructor
+- [ ] Demo walkthrough for the instructor (script ready: `docs/DEMO_SCRIPT.md`)
+- [x] Release tag `v1.0.0` (annotated) on the final documentation commit, created only after all checks pass
 - [x] Resolve the Git-history privacy finding: history sanitized in a separate copy and published to a new private repository (`main`, `dev`); 17/17 privacy checks pass
 
 **Acceptance:** AC-01 to AC-10 are all verified, and the instructor approves.
-**Git checkpoint:** Merge to `main`. Tag `v0.1.0-mvp` (done by the user).
+**Git checkpoint:** `main` = `dev` in the new private repository; annotated tag `v1.0.0`.

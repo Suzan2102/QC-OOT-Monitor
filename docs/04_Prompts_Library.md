@@ -119,6 +119,14 @@ updated: 2026-12-05
 
 ---
 
+## P-017 – Final release process
+- **Phase:** [[01_Development_Log#PHASE 09 – Release review and final documentation]]
+- **Prompt (summary):** לתקן את הוראות Python 3.12 ב-README, לאמת בהתקנה נקייה, להריץ 336 בדיקות, Ruff ו-`pip check`, להשלים תיעוד, לבצע commit ו-push רגיל ל-`main` ו-`dev`, ביקורת פרטיות מלאה, ליצור ולדחוף tag `v1.0.0` רק אחרי שכל הבדיקות עוברות, ולהכין קישור הגשה ותוכנית ניקוי. בלי force, בלי מחיקות ובלי שינוי נראות.
+- **Result:** ראו [[01_Development_Log#PHASE 09 – Release review and final documentation]].
+- **Lessons learned:** התקנה "נקייה" צריכה PATH נקי: בסשן עבודה `python` הצביע על סביבה ישנה, וזה היה מסתיר את בעיית הגרסה.
+
+---
+
 ## תבנית לפרומפט חדש (Prompt template)
 ```markdown
 ## P-XXX – <title>

@@ -201,7 +201,7 @@ updated: 2026-12-05
 |---|---|---|---|---|
 | T-E2E-01 | generator → loader → validation → gate → detection | הדגלים זהים ל-manifest | AC-01–AC-08 | ✅ `test_detection.py::test_demo_dataset_matches_manifest_flags`, `test_regression.py` |
 | T-E2E-02 | אותו זרם עם baseline לא יציב (בזיכרון) | monitoring חסום | AC-05 | ✅ `test_analysis.py::test_failed_gate_blocks_monitoring`, `test_app.py::test_gate_failure_blocks_monitoring_in_ui` |
-| T-E2E-03 | התקנה נקייה ב-`.venv` חדש | כל הבדיקות עוברות | AC-10 | 🔲 **פתוח**: לא הורד (המשתמשת בחרה להריץ בעצמה) |
+| T-E2E-03 | התקנה נקייה ב-`.venv` חדש | כל הבדיקות עוברות | AC-10 | ✅ clone חדש, Python 3.12, `requirements.txt`: 336 passed, Ruff ו-`pip check` נקיים, האפליקציה עולה |
 | T-E2E-04 | הוראות README ב-CMD (`%USERPROFILE%`) | הפקודות עובדות | AC-09 | ✅ הורץ ב-`cmd.exe` (2026-12-08) |
 
 ## 10. Traceability (AC → tests)
@@ -217,4 +217,4 @@ updated: 2026-12-05
 | AC-07 | T-SPC-04 | ✅ |
 | AC-08 | T-DET-01…14, M-03 | ✅ |
 | AC-09 | T-LOAD-02/05, T-CFG-01, T-APP-05…08, M-01, M-02, M-06, M-07 | ✅ |
-| AC-10 | Quality gate, T-E2E-03 | ✅ pytest / Ruff / pip check · 🔲 T-E2E-03 (fresh install) |
+| AC-10 | Quality gate, T-E2E-03 | ✅ |

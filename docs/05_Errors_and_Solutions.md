@@ -139,6 +139,18 @@ updated: 2026-12-05
 
 ---
 
+## E-010 – `python -m venv` יצר סביבה בגרסה הלא נכונה
+- **Date:** 2026-12-08
+- **Phase:** [[01_Development_Log#PHASE 09 – Release review and final documentation]]
+- **Severity:** Medium (התקנה עצמאית של המנחה עלולה להיכשל או לרוץ על גרסה לא נתמכת)
+- **Symptom:** ב-CMD חדש, `python --version` החזיר Python 3.14, ו-`py -3.12` החזיר *No suitable Python runtime found*, למרות ש-3.12 מותקן (דרך `uv`).
+- **Root cause:** ה-README השתמש ב-`python -m venv`, שתלוי בסדר ה-PATH. Python שהותקן דרך `uv` לא נרשם תחת `-3.12` ב-launcher.
+- **Solution:** README: בדיקת גרסה, `py -3.12 -m venv .venv`, בדיקת `python --version` אחרי ההפעלה, וחלופה עם נתיב מלא.
+- **Verification:** התקנה נקייה לפי ה-README המתוקן: Python 3.12.15, 336 passed, Ruff ו-`pip check` נקיים.
+- **Status:** ✅ Resolved
+
+---
+
 ## תבנית לשגיאה חדשה (Error template)
 ```markdown
 ## E-XXX – <short error title>
